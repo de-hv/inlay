@@ -475,7 +475,7 @@ enum LuaConfigLoader {
         end
 
         function inlay.workspace(workspace)
-          if not isTableOfKeys(workspace) then fail('workspace', "it takes a table: { id = '1', key = 'h', apps = { … } }") end
+          if not isTableOfKeys(workspace) then fail('workspace', "it takes a table: { id = '1', key = '1', apps = { … } }") end
           appendItem('workspaces', workspace, place(2))
         end
 

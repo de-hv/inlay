@@ -94,27 +94,55 @@ extension InlayTests {
                 let bound = config.modes[mode]?.bindings.values.first { $0.descriptionWithKeyNotation == binding }
                 return bound?.commands.strictEquals(parseCommand(command).cmdOrDie) == true
             }
-            for (key, workspace) in zip(["h", "j", "k", "l", "u", "i", "o"], 1 ... 7) {
-                assertEquals(runs("cmd-alt-ctrl-\(key)", "workspace \(workspace); mode main"), true, additionalMsg: key)
+            for (key, workspace) in zip(["1", "2", "3", "4", "5", "6", "7"], 1 ... 7) {
+                assertEquals(runs("cmd-alt-\(key)", "workspace \(workspace); mode main"), true, additionalMsg: key)
                 // The window keeps its layout: a floating window floats in the other workspace
                 assertEquals(runs("cmd-alt-shift-\(key)", "move-node-to-workspace \(workspace)"), true, additionalMsg: key)
             }
+            assertEquals(config.workspaceToMonitorForceAssignment["6"]?.count, 2)
             for direction in ["left", "down", "up", "right"] {
                 assertEquals(runs("cmd-alt-\(direction)", "focus \(direction)"), true, additionalMsg: direction)
-                // swap keeps the shape of the layout, move changes it
-                assertEquals(runs("cmd-alt-ctrl-\(direction)", "swap \(direction)"), true, additionalMsg: direction)
+                // move changes the shape of the layout; swap (service mode) keeps it
                 assertEquals(runs("cmd-alt-shift-\(direction)", "move \(direction)"), true, additionalMsg: direction)
-                assertEquals(runs("cmd-alt-ctrl-\(direction)", "join-with \(direction); mode main", mode: "service"), true, additionalMsg: direction)
+                assertEquals(runs(direction, "swap \(direction)", mode: "service"), true, additionalMsg: direction)
+                assertEquals(runs("shift-\(direction)", "join-with \(direction); mode main", mode: "service"), true, additionalMsg: direction)
             }
-            assertTrue(runs("cmd-alt-shift-b", "balance-sizes"))
+            assertTrue(runs("cmd-alt-enter", "fullscreen"))
+            assertTrue(runs("cmd-alt-e", "balance-sizes"))
+            assertTrue(runs("cmd-alt-g", "arrange-workspace grid"))
             assertTrue(runs("cmd-alt-shift-d", "arrange-workspace dwindle"))
+            assertTrue(runs("cmd-alt-shift-w", "arrange-workspace row"))
             assertTrue(runs("cmd-alt-shift-f", "fullscreen off; layout floating tiling"))
-            assertTrue(runs("cmd-alt-shift-enter", "fullscreen"))
-            assertTrue(runs("cmd-alt-shift-s", "mode service"))
             assertTrue(runs("cmd-alt-shift-r", "mode resize"))
+            assertTrue(runs("cmd-alt-shift-s", "mode service"))
+            // Service mode
+            assertTrue(runs("esc", "reload-config; mode main", mode: "service"))
             assertTrue(runs("cmd-alt-shift-s", "mode main", mode: "service"))
+            assertTrue(runs("r", "flatten-workspace-tree; mode main", mode: "service"))
+            assertTrue(runs("f", "layout floating tiling; mode main", mode: "service"))
+            // Resize mode
+            assertTrue(runs("esc", "reload-config; mode main", mode: "resize"))
             assertTrue(runs("cmd-alt-shift-r", "mode main", mode: "resize"))
+            assertTrue(runs("r", "flatten-workspace-tree; mode main", mode: "resize"))
+            assertTrue(runs("up", "resize smart +50", mode: "resize"))
+            assertTrue(runs("equal", "resize smart +50", mode: "resize"))
+            assertTrue(runs("down", "resize smart -50", mode: "resize"))
+            assertTrue(runs("minus", "resize smart -50", mode: "resize"))
             assertTrue(runs("w", "run-callback on_window_detected --for-every-window; mode main", mode: "service"))
+
+            // The shortcuts that Inlay had before 0.7.1 are gone, and so is every one with ctrl
+            let main = config.modes[mainModeId]?.bindings.values.map(\.descriptionWithKeyNotation) ?? []
+            assertEquals(main.contains("cmd-alt-shift-b"), false)
+            assertEquals(main.contains("cmd-alt-shift-enter"), false)
+            for (mode, modeConfig) in config.modes {
+                for binding in modeConfig.bindings.values.map(\.descriptionWithKeyNotation) {
+                    assertEquals(binding.contains("ctrl"), false, additionalMsg: "\(mode): \(binding)")
+                }
+            }
+            assertEquals(config.modes["service"]?.bindings.count, 5 + 4 + 4)
+            assertEquals(config.modes["resize"]?.bindings.count, 7)
+            // 14 of the workspaces, 8 actions, 8 of the arrows
+            assertEquals(config.modes[mainModeId]?.bindings.count, 14 + 8 + 8)
         }
 
         /// Nothing of the accordion layout, which Inlay doesn't have, and nothing that talks to AeroSpace

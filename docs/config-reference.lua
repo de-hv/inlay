@@ -47,12 +47,12 @@
 --
 -- inlay.workspace(workspace)
 --   A workspace, with the keys of an item of 'workspaces'. Yours replace the 7 of the built-in config
---   inlay.workspace({ id = '1', name = 'Terminals', key = 'h', apps = { 'com.mitchellh.ghostty' } })
+--   inlay.workspace({ id = '1', name = 'Terminals', key = '1', apps = { 'com.mitchellh.ghostty' } })
 --
 -- inlay.bind(keys, command, options?)
 --   A key binding: the keys, and a command or a list of commands. options: { mode = '<name>' }, the binding
 --   mode (without it, 'main'). See: mode
---   inlay.bind('cmd-alt-shift-b', 'balance-sizes')
+--   inlay.bind('cmd-alt-b', 'balance-sizes')
 --   inlay.bind('esc', { 'reload-config', 'mode main' }, { mode = 'service' })
 --
 -- inlay.unbind(keys, options?)
@@ -192,12 +192,13 @@ inlay.config({
     key_notation_to_key_code = { unicorn = 'q' },
   },
 
-  -- Your workspaces: they replace the ones of the built-in config (1 to 7, without apps, on the keys
-  -- h j k l u i o). Inlay makes from the list: the persistent workspaces (persistent_workspaces, unless you set
+  -- Your workspaces: they replace the ones of the built-in config (1 to 7, without apps, with the number
+  -- as their key). Inlay makes from the list: the persistent workspaces (persistent_workspaces, unless you set
   -- it), the monitor of each one (workspace_to_monitor_force_assignment), two key bindings of the main mode for each
   -- workspace with a key (see workspace_keys) and a window rule for each app, which tiles its windows and sends
-  -- them to the workspace. A key binding of yours with the same key wins. The rules of the apps go where the
-  -- built-in rules have the item 'workspaces' (after the one of the file dialogs), or first without it
+  -- them to the workspace. A key binding with the same keys, of yours or of the built-in config, wins. The rules
+  -- of the apps go where the built-in rules have the item 'workspaces' (after the one of the file dialogs), or
+  -- first without it
   -- Fallback value (if you omit the tables): the 7 workspaces of the built-in config
   workspaces = {
     {
@@ -209,7 +210,7 @@ inlay.config({
 
       -- The key of its two bindings: workspace_keys.focus + key goes to it, workspace_keys.move + key moves the
       -- focused window there. Without it, no bindings
-      key = 'h',
+      key = '1',
 
       -- The monitor of the workspace: a pattern of workspace_to_monitor_force_assignment, or a list of them.
       -- Without it: 'main'
@@ -223,8 +224,8 @@ inlay.config({
   -- The modifiers of the key bindings that 'workspaces' makes. false: no bindings of that kind
   workspace_keys = {
     -- Go to the workspace: focus + '-' + its key
-    -- Fallback value (if you omit the key): focus = 'cmd-alt-ctrl'
-    focus = 'cmd-alt-ctrl',
+    -- Fallback value (if you omit the key): focus = 'cmd-alt'
+    focus = 'cmd-alt',
 
     -- Move the focused window to the workspace: move + '-' + its key
     -- Fallback value (if you omit the key): move = 'cmd-alt-shift'

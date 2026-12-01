@@ -99,7 +99,7 @@ extension InlayTests {
         }
 
         /// The window of an app without a workspace floats until the keys that move a window to a workspace
-        /// (cmd-alt-shift + j k l i o p) put it in a layout: of another workspace, or of the one on the screen.
+        /// (cmd-alt-shift + 1 to 6) put it in a layout: of another workspace, or of the one on the screen.
         /// It stays tiled: the rules run once per window
         @Test func testAnAppWithoutAWorkspaceFloatsUntilTheMoveKeysTileIt() async throws {
             let moveKeys = { (workspace: String) in parseCommand("layout tiling; move-node-to-workspace \(workspace)").cmdOrDie }

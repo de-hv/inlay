@@ -76,15 +76,15 @@ extension InlayTests {
             let all = await run("config --show")
             let lua = all.stdout.joined(separator: "\n")
             assertEquals(lua.contains("\ninlay.theme({ extends = 'gruvbox', menu_bar = { system_colors = true } })"), true, additionalMsg: lua)
-            assertEquals(lua.contains("\ninlay.workspace({ id = '1', key = 'h' })"), true, additionalMsg: lua)
-            assertEquals(lua.contains("\ninlay.bind('cmd-alt-shift-b', 'balance-sizes')"), true, additionalMsg: lua)
+            assertEquals(lua.contains("\ninlay.workspace({ id = '1', key = '1' })"), true, additionalMsg: lua)
+            assertEquals(lua.contains("\ninlay.bind('cmd-alt-e', 'balance-sizes')"), true, additionalMsg: lua)
             assertEquals(lua.contains("\ninlay.bind('esc', { 'reload-config', 'mode main' }, { mode = 'service' })"), true, additionalMsg: lua)
             assertEquals(lua.contains("\ninlay.window_rule('workspaces')"), true, additionalMsg: lua)
             let loaded = LuaConfigLoader.load(lua)
             assertEquals(loaded.errors, [])
             assertEquals(loaded.table["menu_bar"]?.asDictOrNil?["per_monitor"], .bool(true))
             assertEquals(loaded.table["workspaces"]?.asArrayOrNil?.count, 7)
-            assertEquals(loaded.table["mode"]?.asDictOrNil?["main"]?.asDictOrNil?["binding"]?.asDictOrNil?["cmd-alt-shift-b"], .string("balance-sizes"))
+            assertEquals(loaded.table["mode"]?.asDictOrNil?["main"]?.asDictOrNil?["binding"]?.asDictOrNil?["cmd-alt-e"], .string("balance-sizes"))
         }
 
         /// A function names the keys it sets: --show bind is the key bindings, as calls, with their files and lines
@@ -99,20 +99,20 @@ extension InlayTests {
             assertEquals(line("inlay.bind('cmd-alt-t', 'exec-and-forget open -a Terminal')").hasSuffix("-- yours (binds.lua:1)"), true, additionalMsg: binds)
             assertEquals(line("inlay.unbind('cmd-alt-shift-d')").hasSuffix("-- yours (binds.lua:2)"), true, additionalMsg: binds)
             assertEquals(line("inlay.bind('x', 'mode main', { mode = 'service' })").hasSuffix("-- yours (binds.lua:3)"), true, additionalMsg: binds)
-            assertEquals(line("inlay.bind('cmd-alt-shift-b', 'balance-sizes')").hasSuffix("-- Inlay"), true, additionalMsg: binds)
-            assertEquals(await run("config --show mode.service").stdout.joined(separator: "\n").contains("cmd-alt-shift-b"), false)
+            assertEquals(line("inlay.bind('cmd-alt-e', 'balance-sizes')").hasSuffix("-- Inlay"), true, additionalMsg: binds)
+            assertEquals(await run("config --show mode.service").stdout.joined(separator: "\n").contains("cmd-alt-e"), false)
 
             let rules = await run("config --show window_rule").stdout.joined(separator: "\n").split(separator: "\n").map(String.init)
             assertEquals(rules[1], "inlay.window_rule({ match = { app_id = 'a' }, run = 'layout floating' })  -- yours (inlay.lua:2)")
             assertTrue(rules.contains("inlay.window_rule('workspaces')  -- Inlay"))
             let workspaces = await run("config --show inlay.workspace").stdout
-            assertEquals(workspaces.joined().split(separator: "\n").first.map(String.init), "inlay.workspace({ id = '1', key = 'h' })  -- Inlay")
+            assertEquals(workspaces.joined().split(separator: "\n").first.map(String.init), "inlay.workspace({ id = '1', key = '1' })  -- Inlay")
         }
 
         @Test func testShowKeysAndJson() async throws {
             try use(["inlay.lua": ""])
             let keys = await run("config --show --keys").stdout.joined(separator: "\n").split(separator: "\n").map(String.init)
-            for key in ["borders.width", "borders.glow_radius", "menu_bar.colors.occupied", "gaps.inner.horizontal", "theme", "workspaces", "mode.main.binding['cmd-alt-shift-b']"] {
+            for key in ["borders.width", "borders.glow_radius", "menu_bar.colors.occupied", "gaps.inner.horizontal", "theme", "workspaces", "mode.main.binding['cmd-alt-e']"] {
                 assertEquals(keys.contains(key), true, additionalMsg: key)
             }
             assertEquals(keys.contains { $0.contains("-") && !$0.contains("[") }, false, additionalMsg: "snake_case names only")
@@ -137,7 +137,7 @@ extension InlayTests {
                     })
                     """,
                 "binds.lua": """
-                    inlay.bind('cmd-alt-shift-b', 'balance-sizes')
+                    inlay.bind('cmd-alt-e', 'balance-sizes')
                     inlay.bind('cmd-alt-t', 'exec-and-forget open -a Terminal')
                     """,
             ])
@@ -146,7 +146,7 @@ extension InlayTests {
             assertEquals(parts.count, 2, additionalMsg: text)
             guard parts.count == 2 else { return }
             assertEquals(parts[0].contains("-- inlay.lua\ninlay.config({ menu_bar = { per_monitor = true } })  -- inlay.lua:2\n-- binds.lua\ninlay.bind('cmd-alt-t', 'exec-and-forget open -a Terminal')  -- binds.lua:2"), true, additionalMsg: text)
-            assertEquals(parts[1].contains("inlay.bind('cmd-alt-shift-b', 'balance-sizes')  -- binds.lua:1"), true, additionalMsg: text)
+            assertEquals(parts[1].contains("inlay.bind('cmd-alt-e', 'balance-sizes')  -- binds.lua:1"), true, additionalMsg: text)
         }
 
         /// The files of the config: the ones of Inlay, and the ones of the user, with the require that reads each one

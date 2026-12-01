@@ -18,13 +18,13 @@
 -- yours in themes/<name>.lua of this folder, or { dark = 'tokyo-night', light = 'rose-pine' }
 inlay.theme('material')
 
--- Your workspaces, with your apps: they replace the 7 of Inlay (1 to 7 on h j k l u i o).
--- cmd-alt-ctrl-<key> goes to a workspace, cmd-alt-shift-<key> moves the window there, and the
+-- Your workspaces, with your apps: they replace the 7 of Inlay (1 to 7, with their number as key).
+-- cmd-alt-<key> goes to a workspace, cmd-alt-shift-<key> moves the window there, and the
 -- windows of its apps go to it. monitor: 'main' (without it) | 'secondary' | a list, in order
--- inlay.workspace({ id = '1', name = 'Terminals', key = 'h', apps = { 'com.mitchellh.ghostty' } })
--- inlay.workspace({ id = '2', name = 'Code',      key = 'j', apps = { 'dev.zed.Zed' } })
--- inlay.workspace({ id = '3', name = 'Browsers',  key = 'k', apps = { 'com.google.Chrome' } })
--- inlay.workspace({ id = '4', name = 'Chats',     key = 'l', apps = { 'com.tinyspeck.slackmacgap' } })
--- inlay.workspace({ id = '5', name = 'AI',        key = 'u' })
--- inlay.workspace({ id = '6', name = 'Other',     key = 'i', monitor = { 'secondary', 'main' } })
--- inlay.workspace({ id = '7', name = 'Free',      key = 'o' })
+-- inlay.workspace({ id = '1', name = 'Terminals', key = '1', apps = { 'com.mitchellh.ghostty' } })
+-- inlay.workspace({ id = '2', name = 'Code',      key = '2', apps = { 'dev.zed.Zed' } })
+-- inlay.workspace({ id = '3', name = 'Browsers',  key = '3', apps = { 'com.google.Chrome' } })
+-- inlay.workspace({ id = '4', name = 'Chats',     key = '4', apps = { 'com.tinyspeck.slackmacgap' } })
+-- inlay.workspace({ id = '5', name = 'AI',        key = '5' })
+-- inlay.workspace({ id = '6', name = 'Other',     key = '6', monitor = { 'secondary', 'main' } })
+-- inlay.workspace({ id = '7', name = 'Free',      key = '7' })

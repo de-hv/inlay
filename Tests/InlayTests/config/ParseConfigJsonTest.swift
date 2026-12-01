@@ -33,7 +33,7 @@ extension InlayTests {
             // The binding of the user, over the ones of the built-in config
             let bindings = result.parseConfigResult.config.modes["main"]?.bindings.values.map(\.descriptionWithKeyNotation) ?? []
             assertEquals(bindings.contains("cmd-alt-h"), true)
-            assertEquals(bindings.contains("cmd-alt-shift-b"), true)
+            assertEquals(bindings.contains("cmd-alt-e"), true)
             assertEquals(result.files.map { $0.url?.lastPathComponent }, ["inlay.lua", "binds.lua"])
             assertEquals(result.text, "require('binds')")
         }

@@ -24,7 +24,7 @@ extension InlayTests {
             assertEquals(result.config.persistentWorkspaces, defaultConfig.persistentWorkspaces)
             assertEquals(result.config.gaps, defaultConfig.gaps)
             assertEquals(result.config.onWindowDetected.count, defaultConfig.onWindowDetected.count)
-            assertEquals(binding(result.config, "cmd-alt-ctrl-h"), "workspace 1; mode main")
+            assertEquals(binding(result.config, "cmd-alt-1"), "workspace 1; mode main")
         }
 
         /// A table is merged key by key; a value replaces the one of the built-in config
@@ -51,13 +51,13 @@ extension InlayTests {
         @Test func testBindings() {
             let result = parse("""
                 inlay.config({ mode = { main = { binding = {
-                  ['cmd-alt-shift-b'] = false,
+                  ['cmd-alt-e'] = false,
                   ['cmd-alt-shift-d'] = 'arrange-workspace grid',
                   ['cmd-alt-t'] = 'balance-sizes',
                 } } } })
                 """)
             assertEquals(result.strErrors, [])
-            assertEquals(binding(result.config, "cmd-alt-shift-b"), nil)
+            assertEquals(binding(result.config, "cmd-alt-e"), nil)
             assertEquals(binding(result.config, "cmd-alt-shift-d"), "arrange-workspace grid")
             assertEquals(binding(result.config, "cmd-alt-t"), "balance-sizes")
             assertEquals(binding(result.config, "cmd-alt-left"), "focus left") // Of the built-in config
@@ -88,7 +88,7 @@ extension InlayTests {
             let result = parse("""
                 inlay.config({
                   workspaces = {
-                    { id = 'web', name = 'Browsers', key = 'w', monitor = 'secondary', apps = { 'com.google.Chrome' } },
+                    { id = 'web', name = 'Browsers', key = 'x', monitor = 'secondary', apps = { 'com.google.Chrome' } },
                     { id = 'mail' },
                   },
                   workspace_keys = { move = false },
@@ -98,22 +98,52 @@ extension InlayTests {
             assertEquals(Array(result.config.persistentWorkspaces), ["web", "mail"])
             assertEquals(result.config.workspaceNames, ["web": "Browsers"])
             assertEquals(result.config.workspaceToMonitorForceAssignment.keys.sorted(), ["mail", "web"])
-            assertEquals(binding(result.config, "cmd-alt-ctrl-w"), "workspace web; mode main")
-            assertEquals(binding(result.config, "cmd-alt-shift-w"), nil) // move = false
+            assertEquals(binding(result.config, "cmd-alt-x"), "workspace web; mode main")
+            assertEquals(binding(result.config, "cmd-alt-shift-x"), nil) // move = false
             // The 7 of the built-in config are gone, with their keys
-            assertEquals(binding(result.config, "cmd-alt-ctrl-h"), nil)
-            assertEquals(binding(result.config, "cmd-alt-shift-h"), nil)
+            assertEquals(binding(result.config, "cmd-alt-1"), nil)
+            assertEquals(binding(result.config, "cmd-alt-shift-1"), nil)
             assertEquals(result.config.onWindowDetected.contains { rule in
                 if case .legacy(let matcher) = rule.matcher { return matcher.appId == "com.google.Chrome" }
                 return false
             }, true)
         }
 
+        /// A key of a workspace that is also a built-in shortcut: the built-in binding wins, and the other binding of the
+        /// workspace is made. Without workspace_keys, the keys are cmd-alt-<key> and cmd-alt-shift-<key>
+        @Test func testWorkspaceKeysThatCoincideWithBuiltInBindings() {
+            let result = parse("""
+                inlay.config({ workspaces = { { id = 'a', key = 'e' }, { id = 'b', key = 'd' } } })
+                """)
+            assertEquals(result.strErrors, [])
+            assertEquals(binding(result.config, "cmd-alt-e"), "balance-sizes") // Of the built-in config: not 'workspace a'
+            assertEquals(binding(result.config, "cmd-alt-shift-e"), "move-node-to-workspace a")
+            assertEquals(binding(result.config, "cmd-alt-d"), "workspace b; mode main")
+            assertEquals(binding(result.config, "cmd-alt-shift-d"), "arrange-workspace dwindle") // Of the built-in config: not 'move-node-to-workspace b'
+        }
+
+        /// inlay.unbind of keys that the built-in config doesn't bind (the ones of an older version): nothing happens
+        @Test func testUnbindOfKeysThatTheBuiltInConfigDoesNotBind() {
+            let result = parse("""
+                inlay.unbind('cmd-alt-shift-enter')
+                inlay.unbind('cmd-alt-shift-b')
+                inlay.unbind('cmd-alt-ctrl-left')
+                inlay.unbind('cmd-alt-ctrl-up', { mode = 'resize' })
+                inlay.unbind('cmd-alt-ctrl-left', { mode = 'service' })
+                """)
+            assertEquals(result.strErrors, [])
+            assertEquals(result.strWarnings, [])
+            assertEquals(binding(result.config, "cmd-alt-shift-enter"), nil)
+            assertEquals(binding(result.config, "cmd-alt-ctrl-left"), nil)
+            assertEquals(binding(result.config, "cmd-alt-left"), "focus left")
+            assertEquals(binding(result.config, "cmd-alt-enter"), "fullscreen")
+        }
+
         @Test func testWorkspacesErrors() {
             assertEquals(parse("inlay.config({ workspaces = { { name = 'x' } } })").strErrors, ["[ERROR] workspaces[0]: A workspace needs an 'id': its name in the commands, like 'workspace 1'"])
             assertEquals(parse("inlay.config({ workspaces = { { id = '1' }, { id = '1' } } })").strErrors, ["[ERROR] workspaces[1].id: The workspace '1' is already in the list"])
             assertEquals(parse("inlay.config({ workspaces = { { id = '1', color = 'red' } } })").strErrors, ["[ERROR] workspaces[0].color: Unknown key"])
-            assertEquals(parse("inlay.config({ workspace_keys = { focus = 1 } })").strErrors, ["[ERROR] workspace_keys.focus: Expected the modifiers of the keys, like 'cmd-alt-ctrl', or false: no key bindings"])
+            assertEquals(parse("inlay.config({ workspace_keys = { focus = 1 } })").strErrors, ["[ERROR] workspace_keys.focus: Expected the modifiers of the keys, like 'cmd-alt', or false: no key bindings"])
         }
 
         /// builtInConfig = false: the config of the user alone, over the defaults of the code

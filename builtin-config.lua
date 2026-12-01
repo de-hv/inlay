@@ -62,24 +62,23 @@ inlay.on('focus_changed', 'move-mouse window-lazy-center')
 -- replace these). Inlay makes from the list the persistent workspaces, the monitor of each one, two
 -- key bindings for each one (workspace_keys) and a window rule for each app.
 --
--- The keys follow the right hand:   u i o -> 5 6 7
---                                 h j k l -> 1 2 3 4
---   cmd-alt-ctrl-<key> goes to the workspace, cmd-alt-shift-<key> moves the window there.
+-- The key of each workspace is its number:
+--   cmd-alt-<key> goes to the workspace, cmd-alt-shift-<key> moves the window there.
 --
 -- Monitors by role, not by name: the same rules hold whatever display is plugged in.
 -- 'secondary' only matches with exactly two displays, hence the 'main' fallback for 6.
 -- The main display is set in System Settings › Displays. Without monitor: 'main'.
-inlay.workspace({ id = '1', key = 'h' })
-inlay.workspace({ id = '2', key = 'j' })
-inlay.workspace({ id = '3', key = 'k' })
-inlay.workspace({ id = '4', key = 'l' })
-inlay.workspace({ id = '5', key = 'u' })
-inlay.workspace({ id = '6', key = 'i', monitor = { 'secondary', 'main' } })
-inlay.workspace({ id = '7', key = 'o' })
+inlay.workspace({ id = '1', key = '1' })
+inlay.workspace({ id = '2', key = '2' })
+inlay.workspace({ id = '3', key = '3' })
+inlay.workspace({ id = '4', key = '4' })
+inlay.workspace({ id = '5', key = '5' })
+inlay.workspace({ id = '6', key = '6', monitor = { 'secondary', 'main' } })
+inlay.workspace({ id = '7', key = '7' })
 
 inlay.config({
   -- The modifiers of the key bindings of each workspace: go to it, and move the window there
-  workspace_keys = { focus = 'cmd-alt-ctrl', move = 'cmd-alt-shift' },
+  workspace_keys = { focus = 'cmd-alt', move = 'cmd-alt-shift' },
 })
 
 -- ━━ 4 · Layout ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -169,10 +168,12 @@ inlay.env('PATH', '/opt/homebrew/bin:/opt/homebrew/sbin:${PATH}')
 
 -- ━━ 9 · Key bindings ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
---   cmd-alt-ctrl  + right hand   go to a workspace        (made from section 3)
---   cmd-alt-shift + right hand   move the window there    (the same)
---   cmd-alt-shift + left hand    an action
---   arrows: cmd-alt focus · cmd-alt-ctrl swap · cmd-alt-shift move
+--   cmd-alt + number         go to a workspace        (made from section 3)
+--   cmd-alt-shift + number   move the window there    (the same)
+--   cmd-alt + key            an action; shift is added only when cmd-alt collides with another app
+--   arrows: cmd-alt focus · cmd-alt-shift move
+--   service mode: arrows swap · shift-arrows join
+--   resize mode: arrows up/down or = / - resize · r reset · esc leave
 
 -- The layout the names of the keys refer to: qwerty | dvorak | colemak
 inlay.config({
@@ -183,21 +184,22 @@ inlay.config({
 })
 
 -- ── Actions
-inlay.bind('cmd-alt-shift-b',     'balance-sizes')                                -- [b]alance
-inlay.bind('cmd-alt-shift-d',     'arrange-workspace dwindle')                    -- [d]windle (or grid, row)
-inlay.bind('cmd-alt-shift-f',     { 'fullscreen off', 'layout floating tiling' }) -- [f]loating ⇄ tiling
-inlay.bind('cmd-alt-shift-enter', 'fullscreen')
-inlay.bind('cmd-alt-shift-s',     'mode service')                                 -- [s]ervice mode
-inlay.bind('cmd-alt-shift-r',     'mode resize')                                  -- [r]esize mode
+inlay.bind('cmd-alt-enter',       'fullscreen')
+inlay.bind('cmd-alt-e',           'balance-sizes')                                -- [e]qualize
+inlay.bind('cmd-alt-g',           'arrange-workspace grid')                       -- [g]rid
+inlay.bind('cmd-alt-shift-d',     'arrange-workspace dwindle')                    -- [d]windle; cmd-alt-d = macOS Dock
+inlay.bind('cmd-alt-shift-w',     'arrange-workspace row')                        -- [w]ide row; cmd-alt-w = close all windows in Finder
+inlay.bind('cmd-alt-shift-f',     { 'fullscreen off', 'layout floating tiling' }) -- [f]loating ⇄ tiling; cmd-alt-f = Replace in VS Code/Zed
+inlay.bind('cmd-alt-shift-r',     'mode resize')                                  -- [r]esize mode; cmd-alt-r = regex toggle in VS Code/Zed
+inlay.bind('cmd-alt-shift-s',     'mode service')                                 -- [s]ervice mode; cmd-alt-s = Save All in VS Code
 
--- ── Arrows. Swap: the layout keeps its shape. Move: the window leaves its column or row
+-- ── Arrows. Move: the window leaves its column or row
 for _, direction in ipairs({ 'left', 'down', 'up', 'right' }) do
   inlay.bind('cmd-alt-' .. direction,       'focus ' .. direction)
-  inlay.bind('cmd-alt-ctrl-' .. direction,  'swap ' .. direction)
   inlay.bind('cmd-alt-shift-' .. direction, 'move ' .. direction)
 end
 
--- ── Service mode
+-- ── Service mode. Swap: the layout keeps its shape. Join: the window goes into its neighbour
 local service = { mode = 'service' }
 inlay.bind('esc',             { 'reload-config', 'mode main' }, service)
 inlay.bind('cmd-alt-shift-s', 'mode main', service)                                -- leave (toggle)
@@ -207,16 +209,19 @@ inlay.bind('f',               { 'layout floating tiling', 'mode main' }, service
 -- It runs every rule: windows moved or floated on purpose go back too
 inlay.bind('w',               { 'run-callback on_window_detected --for-every-window', 'mode main' }, service)
 for _, direction in ipairs({ 'left', 'down', 'up', 'right' }) do
-  inlay.bind('cmd-alt-ctrl-' .. direction, { 'join-with ' .. direction, 'mode main' }, service)
+  inlay.bind(direction,             'swap ' .. direction, service)
+  inlay.bind('shift-' .. direction, { 'join-with ' .. direction, 'mode main' }, service)
 end
 
 -- ── Resize mode
 local resize = { mode = 'resize' }
-inlay.bind('esc',               { 'reload-config', 'mode main' }, resize)
-inlay.bind('cmd-alt-shift-r',   'mode main', resize)                                -- leave (toggle)
-inlay.bind('r',                 { 'flatten-workspace-tree', 'mode main' }, resize)  -- reset the layout
-inlay.bind('cmd-alt-ctrl-up',   'resize smart +50', resize)
-inlay.bind('cmd-alt-ctrl-down', 'resize smart -50', resize)
+inlay.bind('esc',             { 'reload-config', 'mode main' }, resize)
+inlay.bind('cmd-alt-shift-r', 'mode main', resize)                                 -- leave (toggle)
+inlay.bind('r',               { 'flatten-workspace-tree', 'mode main' }, resize)   -- reset the layout
+inlay.bind('up',              'resize smart +50', resize)
+inlay.bind('equal',           'resize smart +50', resize)
+inlay.bind('down',            'resize smart -50', resize)
+inlay.bind('minus',           'resize smart -50', resize)
 
 -- ━━ 10 · Window rules ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 

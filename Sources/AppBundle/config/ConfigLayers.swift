@@ -262,7 +262,7 @@ private func parseWorkspaces(_ raw: OrderedJson, _ backtrace: ConfigBacktrace, _
 
 /// The modifiers of the key bindings of 'workspaces'. nil: no binding of that kind
 private func parseWorkspaceKeys(_ raw: OrderedJson?, _ c: inout ConfigParserContext) -> (focus: String?, move: String?) {
-    var result: (focus: String?, move: String?) = ("cmd-alt-ctrl", "cmd-alt-shift")
+    var result: (focus: String?, move: String?) = ("cmd-alt", "cmd-alt-shift")
     guard let raw else { return result }
     guard case .dict(let table) = raw else {
         c.errors.append(expectedActualTypeDiagnostic(expected: .table, actual: raw.valueType, .rootKey(workspaceKeysKey)))
@@ -275,7 +275,7 @@ private func parseWorkspaceKeys(_ raw: OrderedJson?, _ c: inout ConfigParserCont
             case .string(let string) where !string.isEmpty: modifiers = string
             case .bool(false): modifiers = nil
             default:
-                c.errors.append(.init(backtrace, "Expected the modifiers of the keys, like 'cmd-alt-ctrl', or false: no key bindings"))
+                c.errors.append(.init(backtrace, "Expected the modifiers of the keys, like 'cmd-alt', or false: no key bindings"))
                 continue
         }
         switch key {

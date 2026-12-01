@@ -5,3 +5,5 @@ build/
 xcuserdata/
 .swiftpm/
 docs/images/src/render/
+site/dist/
+site/node_modules/

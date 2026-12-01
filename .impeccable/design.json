@@ -1,0 +1,553 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-01T17:56:09Z",
+  "title": "Design System: Inlay manual",
+  "extensions": {
+    "colorMeta": {
+      "rush-ground": {
+        "role": "neutral",
+        "displayName": "Rush Ground",
+        "canonical": "#aebb70",
+        "tonalRamp": [
+          "oklch(15% 0.045 117)",
+          "oklch(26% 0.075 117)",
+          "oklch(38% 0.100 117)",
+          "oklch(49% 0.100 117)",
+          "oklch(61% 0.100 117)",
+          "oklch(72% 0.085 117)",
+          "oklch(84% 0.055 117)",
+          "oklch(95% 0.020 117)"
+        ]
+      },
+      "rush-mat": {
+        "role": "neutral",
+        "displayName": "Rush Mat",
+        "canonical": "#c4cf8a",
+        "tonalRamp": [
+          "oklch(15% 0.041 116)",
+          "oklch(26% 0.068 116)",
+          "oklch(38% 0.091 116)",
+          "oklch(49% 0.091 116)",
+          "oklch(61% 0.091 116)",
+          "oklch(72% 0.077 116)",
+          "oklch(84% 0.050 116)",
+          "oklch(95% 0.018 116)"
+        ]
+      },
+      "sheet": {
+        "role": "neutral",
+        "displayName": "Sheet",
+        "canonical": "#fbfcf6",
+        "tonalRamp": [
+          "oklch(15% 0.004 114)",
+          "oklch(26% 0.006 114)",
+          "oklch(38% 0.008 114)",
+          "oklch(49% 0.008 114)",
+          "oklch(61% 0.008 114)",
+          "oklch(72% 0.007 114)",
+          "oklch(84% 0.004 114)",
+          "oklch(95% 0.002 114)"
+        ]
+      },
+      "indigo-binding": {
+        "role": "primary",
+        "displayName": "Indigo Binding",
+        "canonical": "#1d2c5e",
+        "tonalRamp": [
+          "oklch(15% 0.041 268)",
+          "oklch(26% 0.068 268)",
+          "oklch(38% 0.091 268)",
+          "oklch(49% 0.091 268)",
+          "oklch(61% 0.091 268)",
+          "oklch(72% 0.077 268)",
+          "oklch(84% 0.050 268)",
+          "oklch(95% 0.018 268)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#172244",
+        "tonalRamp": [
+          "oklch(15% 0.029 268)",
+          "oklch(26% 0.049 268)",
+          "oklch(38% 0.065 268)",
+          "oklch(49% 0.065 268)",
+          "oklch(61% 0.065 268)",
+          "oklch(72% 0.056 268)",
+          "oklch(84% 0.036 268)",
+          "oklch(95% 0.013 268)"
+        ]
+      },
+      "link": {
+        "role": "primary",
+        "displayName": "Link",
+        "canonical": "#2a409a",
+        "tonalRamp": [
+          "oklch(15% 0.067 269)",
+          "oklch(26% 0.112 269)",
+          "oklch(38% 0.149 269)",
+          "oklch(49% 0.149 269)",
+          "oklch(61% 0.149 269)",
+          "oklch(72% 0.127 269)",
+          "oklch(84% 0.082 269)",
+          "oklch(95% 0.030 269)"
+        ]
+      },
+      "here-red": {
+        "role": "secondary",
+        "displayName": "Here Red",
+        "canonical": "#c9362b",
+        "tonalRamp": [
+          "oklch(15% 0.084 29)",
+          "oklch(26% 0.139 29)",
+          "oklch(38% 0.186 29)",
+          "oklch(49% 0.186 29)",
+          "oklch(61% 0.186 29)",
+          "oklch(72% 0.158 29)",
+          "oklch(84% 0.102 29)",
+          "oklch(95% 0.037 29)"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Rule",
+        "canonical": "#17224447",
+        "tonalRamp": [
+          "oklch(15% 0.029 268)",
+          "oklch(26% 0.049 268)",
+          "oklch(38% 0.065 268)",
+          "oklch(49% 0.065 268)",
+          "oklch(61% 0.065 268)",
+          "oklch(72% 0.056 268)",
+          "oklch(84% 0.036 268)",
+          "oklch(95% 0.013 268)"
+        ]
+      },
+      "weave": {
+        "role": "neutral",
+        "displayName": "Weave",
+        "canonical": "#8f9c5230",
+        "tonalRamp": [
+          "oklch(15% 0.045 117)",
+          "oklch(26% 0.075 117)",
+          "oklch(38% 0.100 117)",
+          "oklch(49% 0.100 117)",
+          "oklch(61% 0.100 117)",
+          "oklch(72% 0.085 117)",
+          "oklch(84% 0.055 117)",
+          "oklch(95% 0.020 117)"
+        ]
+      },
+      "code-ink": {
+        "role": "neutral",
+        "displayName": "Code Ink",
+        "canonical": "#eef2d8",
+        "tonalRamp": [
+          "oklch(15% 0.016 114)",
+          "oklch(26% 0.026 114)",
+          "oklch(38% 0.034 114)",
+          "oklch(49% 0.034 114)",
+          "oklch(61% 0.034 114)",
+          "oklch(72% 0.029 114)",
+          "oklch(84% 0.019 114)",
+          "oklch(95% 0.007 114)"
+        ]
+      },
+      "code-mute": {
+        "role": "neutral",
+        "displayName": "Code Mute",
+        "canonical": "#a9b4d6",
+        "tonalRamp": [
+          "oklch(15% 0.023 271)",
+          "oklch(26% 0.038 271)",
+          "oklch(38% 0.050 271)",
+          "oklch(49% 0.050 271)",
+          "oklch(61% 0.050 271)",
+          "oklch(72% 0.043 271)",
+          "oklch(84% 0.028 271)",
+          "oklch(95% 0.010 271)"
+        ]
+      },
+      "code-string": {
+        "role": "neutral",
+        "displayName": "Code String",
+        "canonical": "#c4cf8a",
+        "tonalRamp": [
+          "oklch(15% 0.041 116)",
+          "oklch(26% 0.068 116)",
+          "oklch(38% 0.091 116)",
+          "oklch(49% 0.091 116)",
+          "oklch(61% 0.091 116)",
+          "oklch(72% 0.077 116)",
+          "oklch(84% 0.050 116)",
+          "oklch(95% 0.018 116)"
+        ]
+      },
+      "night-ground": {
+        "role": "neutral",
+        "displayName": "Night Ground",
+        "canonical": "#0e1430",
+        "tonalRamp": [
+          "oklch(15% 0.025 272)",
+          "oklch(26% 0.042 272)",
+          "oklch(38% 0.056 272)",
+          "oklch(49% 0.056 272)",
+          "oklch(61% 0.056 272)",
+          "oklch(72% 0.048 272)",
+          "oklch(84% 0.031 272)",
+          "oklch(95% 0.011 272)"
+        ]
+      },
+      "night-tile": {
+        "role": "neutral",
+        "displayName": "Night Tile",
+        "canonical": "#2a3418",
+        "tonalRamp": [
+          "oklch(15% 0.022 125)",
+          "oklch(26% 0.036 125)",
+          "oklch(38% 0.048 125)",
+          "oklch(49% 0.048 125)",
+          "oklch(61% 0.048 125)",
+          "oklch(72% 0.041 125)",
+          "oklch(84% 0.026 125)",
+          "oklch(95% 0.010 125)"
+        ]
+      },
+      "night-mat": {
+        "role": "neutral",
+        "displayName": "Night Mat",
+        "canonical": "#3a4622",
+        "tonalRamp": [
+          "oklch(15% 0.026 124)",
+          "oklch(26% 0.044 124)",
+          "oklch(38% 0.058 124)",
+          "oklch(49% 0.058 124)",
+          "oklch(61% 0.058 124)",
+          "oklch(72% 0.050 124)",
+          "oklch(84% 0.032 124)",
+          "oklch(95% 0.012 124)"
+        ]
+      },
+      "night-sheet": {
+        "role": "neutral",
+        "displayName": "Night Sheet",
+        "canonical": "#171e3d",
+        "tonalRamp": [
+          "oklch(15% 0.027 272)",
+          "oklch(26% 0.045 272)",
+          "oklch(38% 0.060 272)",
+          "oklch(49% 0.060 272)",
+          "oklch(61% 0.060 272)",
+          "oklch(72% 0.051 272)",
+          "oklch(84% 0.033 272)",
+          "oklch(95% 0.012 272)"
+        ]
+      },
+      "night-binding": {
+        "role": "primary",
+        "displayName": "Night Binding",
+        "canonical": "#2d4293",
+        "tonalRamp": [
+          "oklch(15% 0.061 269)",
+          "oklch(26% 0.102 269)",
+          "oklch(38% 0.136 269)",
+          "oklch(49% 0.136 269)",
+          "oklch(61% 0.136 269)",
+          "oklch(72% 0.115 269)",
+          "oklch(84% 0.075 269)",
+          "oklch(95% 0.027 269)"
+        ]
+      },
+      "night-ink": {
+        "role": "neutral",
+        "displayName": "Night Ink",
+        "canonical": "#eef2d8",
+        "tonalRamp": [
+          "oklch(15% 0.016 114)",
+          "oklch(26% 0.026 114)",
+          "oklch(38% 0.034 114)",
+          "oklch(49% 0.034 114)",
+          "oklch(61% 0.034 114)",
+          "oklch(72% 0.029 114)",
+          "oklch(84% 0.019 114)",
+          "oklch(95% 0.007 114)"
+        ]
+      },
+      "night-link": {
+        "role": "primary",
+        "displayName": "Night Link",
+        "canonical": "#b4c4ff",
+        "tonalRamp": [
+          "oklch(15% 0.038 273)",
+          "oklch(26% 0.064 273)",
+          "oklch(38% 0.085 273)",
+          "oklch(49% 0.085 273)",
+          "oklch(61% 0.085 273)",
+          "oklch(72% 0.072 273)",
+          "oklch(84% 0.047 273)",
+          "oklch(95% 0.017 273)"
+        ]
+      },
+      "night-red": {
+        "role": "secondary",
+        "displayName": "Night Red",
+        "canonical": "#ef6a5e",
+        "tonalRamp": [
+          "oklch(15% 0.075 27)",
+          "oklch(26% 0.125 27)",
+          "oklch(38% 0.167 27)",
+          "oklch(49% 0.167 27)",
+          "oklch(61% 0.167 27)",
+          "oklch(72% 0.142 27)",
+          "oklch(84% 0.092 27)",
+          "oklch(95% 0.033 27)"
+        ]
+      },
+      "night-rule": {
+        "role": "neutral",
+        "displayName": "Night Rule",
+        "canonical": "#eef2d855",
+        "tonalRamp": [
+          "oklch(15% 0.016 114)",
+          "oklch(26% 0.026 114)",
+          "oklch(38% 0.034 114)",
+          "oklch(49% 0.034 114)",
+          "oklch(61% 0.034 114)",
+          "oklch(72% 0.029 114)",
+          "oklch(84% 0.019 114)",
+          "oklch(95% 0.007 114)"
+        ]
+      },
+      "night-weave": {
+        "role": "neutral",
+        "displayName": "Night Weave",
+        "canonical": "#ffffff0d",
+        "tonalRamp": [
+          "oklch(15% 0.000 88)",
+          "oklch(26% 0.000 88)",
+          "oklch(38% 0.000 88)",
+          "oklch(49% 0.000 88)",
+          "oklch(61% 0.000 88)",
+          "oklch(72% 0.000 88)",
+          "oklch(84% 0.000 88)",
+          "oklch(95% 0.000 88)"
+        ]
+      },
+      "night-code": {
+        "role": "neutral",
+        "displayName": "Night Code",
+        "canonical": "#0b1127",
+        "tonalRamp": [
+          "oklch(15% 0.021 270)",
+          "oklch(26% 0.034 270)",
+          "oklch(38% 0.046 270)",
+          "oklch(49% 0.046 270)",
+          "oklch(61% 0.046 270)",
+          "oklch(72% 0.039 270)",
+          "oklch(84% 0.025 270)",
+          "oklch(95% 0.009 270)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Page titles."
+      },
+      "display-long": {
+        "displayName": "Display Long",
+        "purpose": "Long page titles."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Sections."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Subsections."
+      },
+      "lede": {
+        "displayName": "Lede",
+        "purpose": "Introductions, at most 66ch."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Running text, at most 70ch."
+      },
+      "index": {
+        "displayName": "Index",
+        "purpose": "Index links and search input."
+      },
+      "compact": {
+        "displayName": "Compact",
+        "purpose": "Tables, notes and third-mat text."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Index group names and stacked table labels."
+      },
+      "code": {
+        "displayName": "Code",
+        "purpose": "Code blocks."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "binding-duration",
+        "value": "160ms",
+        "purpose": "Binding and ground change of the room plan; none under reduced motion."
+      },
+      {
+        "name": "ease",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Easing of the binding change."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "stacked",
+        "value": "max-width: 900px"
+      },
+      {
+        "name": "two-mats",
+        "value": "max-width: 1200px"
+      },
+      {
+        "name": "three-mats",
+        "value": "min-width: 1201px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Mat",
+      "kind": "card",
+      "refersTo": "mat",
+      "description": "The structural surface: rush ground bound on two edges.",
+      "html": "<div class=\"ds-mat\">Mat</div>",
+      "css": ".ds-mat{font-family:'Hiragino Sans','Avenir Next',system-ui,sans-serif;background:var(--mat);color:var(--ink);border-block:14px solid var(--bind);padding:22px 24px}"
+    },
+    {
+      "name": "Arrow Button",
+      "kind": "button",
+      "refersTo": "button-arrow",
+      "description": "Moves the focus in the room plan.",
+      "html": "<button class=\"ds-arrow\" type=\"button\" aria-label=\"Move right\"><svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" aria-hidden=\"true\"><path d=\"M9 5l7 7-7 7\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"square\"/></svg></button>",
+      "css": ".ds-arrow{display:grid;place-items:center;width:60px;height:42px;padding:0;cursor:pointer;background:var(--sheet);color:var(--ink);border:0;border-block:4px solid var(--bind);border-radius:0}.ds-arrow:hover{background:var(--bind);color:var(--pre-ink)}.ds-arrow:focus-visible{outline:3px solid var(--bind);outline-offset:2px}@media(prefers-color-scheme:dark){.ds-arrow:focus-visible{outline-color:var(--pre-ink)}}"
+    },
+    {
+      "name": "Search Field",
+      "kind": "input",
+      "refersTo": "search-field",
+      "description": "Search of the manual, opened with the slash key.",
+      "html": "<input class=\"ds-search\" type=\"search\" placeholder=\"Search the manual\" aria-label=\"Search\">",
+      "css": ".ds-search{font-family:'Hiragino Sans','Avenir Next',system-ui,sans-serif;width:100%;box-sizing:border-box;font-size:1rem;line-height:1.4;padding:8px 32px 8px 10px;background:var(--sheet);color:var(--ink);border:0;border-block:4px solid var(--bind);border-radius:0;appearance:none;caret-color:var(--red)}.ds-search::placeholder{color:var(--ink);opacity:.72}.ds-search:focus-visible{outline:3px solid var(--bind);outline-offset:2px}@media(prefers-color-scheme:dark){.ds-search:focus-visible{outline-color:var(--pre-ink)}}"
+    },
+    {
+      "name": "Index Navigation",
+      "kind": "nav",
+      "description": "Page links; red binding marks the current page.",
+      "html": "<nav class=\"ds-index\" aria-label=\"Index\"><a href=\"#\">Installation</a><a href=\"#\" aria-current=\"page\">First steps</a><a href=\"#\">Keyboard shortcuts</a></nav>",
+      "css": ".ds-index{font-family:'Hiragino Sans','Avenir Next',system-ui,sans-serif;background:var(--mat);padding:22px 24px}.ds-index a{display:block;color:var(--ink);font-size:1rem;line-height:1.4;padding:1px 0;text-decoration:none;border-block:2px solid transparent}.ds-index a:hover{border-block-color:var(--bind)}.ds-index a[aria-current]{border-block-color:var(--red);font-weight:700}.ds-index a:focus-visible{outline:3px solid var(--bind);outline-offset:2px}@media(prefers-color-scheme:dark){.ds-index a:focus-visible{outline-color:var(--pre-ink)}}"
+    },
+    {
+      "name": "Code Block",
+      "kind": "custom",
+      "refersTo": "code-block",
+      "description": "Code on indigo with the copy button in its own column.",
+      "html": "<div class=\"ds-code\"><pre><span class=\"ds-code-k\">return</span> { gaps = <span class=\"ds-code-s\">10</span> } <span class=\"ds-code-c\">-- Lua</span></pre><button class=\"ds-copy\" type=\"button\">Copy</button></div>",
+      "css": ".ds-code{display:grid;grid-template-columns:minmax(0,1fr) auto;background:var(--pre)}.ds-code pre{font-family:ui-monospace,Menlo,monospace;margin:0;padding:14px 18px;overflow:auto;color:var(--pre-ink);font-size:.9375rem;line-height:1.55}.ds-code-k{font-weight:700}.ds-code-s{color:var(--pre-str)}.ds-code-c{color:var(--pre-mute)}.ds-copy{font-family:'Hiragino Sans','Avenir Next',system-ui,sans-serif;align-self:start;margin:8px 8px 0 0;padding:3px 10px;font-size:.8125rem;line-height:1.4;font-weight:700;background:var(--pre-str);color:#172244;border:0;border-radius:0;cursor:pointer}.ds-copy:hover{background:#fbfcf6}.ds-copy:focus-visible{outline:3px solid var(--pre-ink);outline-offset:-3px}"
+    },
+    {
+      "name": "Key Plate",
+      "kind": "chip",
+      "refersTo": "key-plate",
+      "description": "A shortcut, on the sheet.",
+      "html": "<kbd class=\"ds-key\">⌘⌥ 1</kbd>",
+      "css": ".ds-key{font-family:system-ui,'Hiragino Sans',sans-serif;font-size:1rem;line-height:1.4;letter-spacing:.02em;color:var(--ink);background:var(--plate);padding:1px 6px;white-space:nowrap}"
+    },
+    {
+      "name": "Note",
+      "kind": "card",
+      "refersTo": "note",
+      "description": "An aside in running text.",
+      "html": "<blockquote class=\"ds-note\">Inlay needs macOS 14 or later.</blockquote>",
+      "css": ".ds-note{font-family:'Hiragino Sans','Avenir Next',system-ui,sans-serif;margin:0;padding:10px 16px;color:var(--ink);background:var(--plate);border-block:4px solid var(--bind);font-size:.9375rem;line-height:1.45}"
+    },
+    {
+      "name": "Pager Link",
+      "kind": "nav",
+      "refersTo": "pager-link",
+      "description": "Previous or next page.",
+      "html": "<a class=\"ds-pager\" href=\"#\"><span>Next</span>Keyboard shortcuts</a>",
+      "css": ".ds-pager{font-family:'Hiragino Sans','Avenir Next',system-ui,sans-serif;display:block;padding:12px 16px;font-weight:700;color:var(--ink);text-decoration:none;background:var(--mat);border-block:6px solid var(--bind)}.ds-pager:hover{background:var(--tile)}.ds-pager span{display:block;font-size:.875rem;font-weight:400}.ds-pager:focus-visible{outline:3px solid var(--bind);outline-offset:2px}@media(prefers-color-scheme:dark){.ds-pager:focus-visible{outline-color:var(--pre-ink)}}"
+    },
+    {
+      "name": "Room Plan",
+      "kind": "custom",
+      "refersTo": "room-mat-focused",
+      "description": "Signature: six mats, the focused one bound in red. Static snapshot of the live plan.",
+      "html": "<div class=\"ds-room\"><i style=\"grid-area:1/1/5/2\"></i><i class=\"ds-room-f\" style=\"grid-area:1/2/3/3\"></i><i style=\"grid-area:3/2/5/3\"></i><i style=\"grid-area:5/1/6/3\"></i><i style=\"grid-area:6/1/7/2\"></i><i style=\"grid-area:6/2/7/3\"></i></div>",
+      "css": ".ds-room{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(6,66px);gap:5px;max-width:360px;padding:22px 24px;background:var(--mat)}.ds-room i{background:var(--tile);border-block:6px solid var(--bind)}.ds-room .ds-room-f{background:var(--sheet);border-color:var(--red)}@media(prefers-reduced-motion:no-preference){.ds-room i{transition:border-color 160ms var(--ease),background-color 160ms var(--ease)}}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Tatami Room",
+    "overview": "The window is a room divided whole into bound mats, and no layout mat lies over another. That is what Inlay does with a screen: it divides the space and marks the focus with a border. The page shows the product by being built the same way.\n\nThe materials are few: woven rush green for the ground and the mats, thick indigo cloth on two opposite edges of each mat, a plain white-green sheet for reading, and one red that only marks where you are. The manual is dense and workmanlike, made for finding a shortcut in seconds, and the reading surface stays quiet.\n\nA night scheme follows the system preference: indigo ground and sheet, deep rush mats, a lighter binding and the same logic.",
+    "keyCharacteristics": [
+      "Mats fill the window with equal joints of ground between them.",
+      "Binding on the top and bottom edges only, never a full outline.",
+      "One red, reserved for the current place.",
+      "Square corners, no shadows.",
+      "Compact, fully used reference tables."
+    ],
+    "rules": [
+      {
+        "name": "The One Red Rule",
+        "body": "Red marks where you are and nothing else: not errors, not calls to action, not decoration.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two-Edge Binding Rule",
+        "body": "Binding runs on the block edges, top and bottom. State changes recolor the binding; they do not add an outline around the box.",
+        "section": "colors"
+      },
+      {
+        "name": "The Plate Contrast Rule",
+        "body": "A key or code plate is rush on the sheet and sheet on a mat or a note, never the color it sits on. Code in \"On this page\" has no plate.",
+        "section": "colors"
+      },
+      {
+        "name": "The Mono Is Code Rule",
+        "body": "Monospace is for code and literal keys. The modifier symbols in key plates are text in the system sans.",
+        "section": "typography"
+      },
+      {
+        "name": "The Whole Room Rule",
+        "body": "Layout mats divide the space and never overlap. Only a transient aid to finding a place may lie over them.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Weave Stays Down Rule",
+        "body": "The weave lives in the ground and the rail, never behind running text.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "**Do** mark the current place with red binding, plus bold where it is text.",
+      "**Do** put bands on the top and bottom edges and scale them to the object.",
+      "**Do** reserve the band in the resting state with a transparent border.",
+      "**Do** keep reading text on a plain sheet or mat, at 70ch or less.",
+      "**Do** give every new color role a night value with the same job."
+    ],
+    "donts": [
+      "**Don't** use red for errors, emphasis or buttons.",
+      "**Don't** round corners or add shadows.",
+      "**Don't** float cards on the sheet or lay a layout mat over another.",
+      "**Don't** put the weave behind running text.",
+      "**Don't** add motion beyond the 160ms binding change, or without its reduced-motion counterpart."
+    ]
+  }
+}

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="description" content="{{description}}">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#aebb70">
+<link rel="icon" type="image/png" href="{{base}}favicon.png">
+<link rel="stylesheet" href="{{base}}style.css">
+<script>document.documentElement.className = 'js';</script>
+<script src="{{base}}app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the content</a>
+<div class="room-layout">
+<aside class="mat rail" aria-label="Index and search">
+{{rail}}
+</aside>
+<div class="mat sheet" tabindex="0">
+<main id="content" tabindex="-1">
+{{h1}}
+<div class="prose">
+{{prose}}
+</div>
+{{pager}}
+</main>
+{{foot}}
+</div>
+{{third}}
+</div>
+</body>
+</html>

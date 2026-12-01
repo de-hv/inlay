@@ -6,111 +6,77 @@ with the workspaces, all with a single config (`inlay.lua`, which can be split i
 
 It builds and installs **with the Xcode Command Line Tools alone**: no Xcode, no Apple account.
 
-<p align="center"><img src="docs/images/hero.png" alt="Illustration of a desktop managed by Inlay: four tiled windows (an editor with inlay.lua, a browser, a terminal and a notes app) with the defaults of the shipped config: gaps of 8 points, a border of 4 points around each window, gray for the inactive ones and orange for the focused one, and the workspaces 1 to 6 as chips in the menu bar, with 2 marked as the focused one" width="880"></p>
+This manual is also online, with search: <https://de-hv.github.io/inlay/>.
 
-<sub>About the images of this page: the ones marked **Real render** are drawn by Inlay itself, off screen, with the
-same code that draws the menu bar item and the borders (see [Development](#development)); the
-ones marked **Real output** are text printed by the scripts and the CLI; and the ones marked **Illustration**,
-like the one above and all the animations, are drawings that follow the rules of the layout, not screenshots.</sub>
+**Version 0.7.1**, in its first round of real use (see [Project status](#project-status)). Inlay is a fork of
+[AeroSpace](https://github.com/nikitabobko/AeroSpace) that builds without Xcode, with its own way of placing new
+windows (*dwindle*: each new window splits the focused one, in a spiral), without the *accordion* layout (the stacked
+windows of AeroSpace), with its own menu bar item and with window borders. Its
+commands are the ones of AeroSpace (see [The CLI](#the-cli)); its config is its own.
 
-## Project status
-
-**Version 0.7.0, in its first round of real use.** The config is Lua since 0.3.0, made of calls like `inlay.config` and `inlay.bind` since 0.6.0, with snake_case keys since 0.6.2 (see [Configuration](#configuration)), and the look of the borders and of the menu bar comes from a theme since 0.4.0 (see [Themes](#themes)). Your
-config goes over the built-in config of Inlay, so it only says what is yours, and `inlay config --show` prints
-the config in use (see [Configuration](#configuration)). Inlay is a fork of
-[AeroSpace](https://github.com/nikitabobko/AeroSpace) that builds without Xcode, with its own way of placing
-new windows (*dwindle*), without the *accordion* layout, with its own menu bar item and with window borders.
-
-| Part | Status | How it is verified |
-|---|---|---|
-| Build, install and uninstall without Xcode | Done | Clean build from scratch with the Command Line Tools; `install.sh` and `inlay uninstall` run end to end in an isolated environment (another `HOME`, another install folder) |
-| Window manager (tree, workspaces, commands, CLI) | The one of AeroSpace `74a1bf1`, under another name | Tests (simulated windows) |
-| *Dwindle*-style auto-tiling, no *accordion* layout | Done (see [Tiling](#tiling)) | Tests (simulated windows), including a pseudorandom session of 800 steps |
-| Menu bar item with eight themes, configured only in the file | Done (see [Menu bar](#menu_bar)) | Tests and rendered images |
-| Themes: the colors of the borders and of the menu bar, from a file | Done (see [Themes](#themes)) | Tests |
-| The config of the user over the built-in one, `workspaces`, `config --show`, types for editors | Done (see [Configuration](#configuration)) | Tests |
-| Window borders | Done, with public API (see [Window borders](#window-borders)) | Tests, rendered images and `--debug-borders` on real windows |
-| Tests | 730 Swift Testing tests (`scripts/test.sh`): the whole original AeroSpace suite migrated, plus the ones of Inlay | They pass with the Command Line Tools |
-
-The "How it is verified" column says what has been verified automatically. In addition, Inlay has already been
-installed and used with the Accessibility permission in two rounds (2026-10-11). In the second one, with the
-version that already had the stable signature, the grid at startup, the place recovery, the *glow*, the
-informational-only item and the colors per mode, no problem was noticed with the borders (no lag, no wrong
-order, no orphan borders). The changes of this revision came out of that second round, and they **have not
-yet been tried in real use**, only with tests: `split_target` and `min_window_size`, dialogs without a border,
-6 workspaces in the shipped config, the menu bar item without a highlight on left click, the key bindings of
-the menu as text, and the minimized window that goes back to its workspace. The same goes for the third
-revision (installing without options, `inlay.toml` as the shipped config, the question about the symbolic link,
-`inlay uninstall`, `inlay config --explain` and the reload of a config saved by hand): tried in an isolated
-environment and with tests, not yet in real use. And for the latest one: the binding mode in the marker of
-the focused workspace, the menu without icons, the config folder
-linked by `install.sh` and `inlay uninstall` removing the config. Also untried in real use: the border and the gap
-of a window alone in its workspace or in fullscreen (`borders.single_window`), and the themes taken from
-Hyprland setups (`dots`, `hypr`): they are checked with tests and renders, including the
-frames of their animations. The same goes for the curves of the animations, `per_monitor`, undo, the export of the config, and the latest
-revision, which simplified the look: no palettes (every color is set on its own), no notice after a reload
-(the menu says when the config was reloaded last), and a menu of native items. Untried in real use too: the menu as a panel with
-the layouts of the window and of its workspace. The newest: **there is no Settings window anymore**. Everything
-that can be changed without touching the code is in the config file, like the tools of a Linux desktop that are
-configured from dotfiles, and `inlay config --use`, `--unlink` and `--export` do from the CLI what the window did
-with the file. Untried in real use too: the [themes](#themes), with a theme for each appearance of macOS and
-`borders.fullscreen_color`; and the newest, the config of the user over the built-in one, `workspaces`,
-`inlay config --show` and `--types`.
-
-Known limitations of this version:
+Known limitations that matter:
 
 - The borders are placed with a public API that does not tie them to their window: between the moment a window
   changes and the next refresh, its border may be briefly out of place or below another window.
 - Apple Silicon only (the binary is `arm64`) and a single display tested.
 - The interface (menu, messages) is in English.
 
-The commands are the ones of AeroSpace with the differences described in [Tiling](#tiling): its
-[list of commands](https://nikitabobko.github.io/AeroSpace/commands) applies, replacing `aerospace` with
-`inlay`. The config is Inlay's own: every key is in [`docs/config-reference.lua`](./docs/config-reference.lua)
-(`inlay config --explain`), and `inlay config --show` prints the one in use.
-There is a copy of that documentation in [`docs/upstream-aerospace`](./docs/upstream-aerospace).
+**Start here:** [Installation](#installation) → [First steps](#first-steps) → **[Keyboard shortcuts](#keyboard-shortcuts)**.
 
-**The CLI in a terminal.** `inlay` alone says whether Inlay is running, the binding mode, the focused workspace,
-where the config is (and whether it has errors), and the commands used most. `inlay --help` groups the commands by
-what they are for, with examples first; `inlay --help --all` adds what each one does. In a terminal the
-`list-windows`, `list-workspaces`, `list-monitors` and `list-apps` commands print a table (no borders, the focused
-one marked with `●`, the columns that don't fit dropped or cut instead of wrapped), `config --show`, `--file` and
-`--explain` print the Lua highlighted, and the errors start with `error:` and end with a `hint:`, with the line of
-Lua that fails and the command a typo was meant to be. The colors are One Dark when the terminal has truecolor
-(`COLORTERM=truecolor`), and the 16 colors of its theme otherwise.
+<details open>
+<summary><b>Contents</b></summary>
 
-**Piped, nothing changes**: the output of every command is the plain text it always was, so `--format`, scripts
-and the bindings read the same. `--json`, `--format` and `--count` always print what they ask for, also in a
-terminal. `NO_COLOR` or `TERM=dumb` turn the colors off; `INLAY_COLOR=always|never` forces them on or off.
-`inlay --version` prints `inlay <version> <hash>` on its first line, and the version of the running Inlay.app on
-the second.
+- [Requirements](#requirements)
+- [Installation](#installation): [Homebrew](#with-homebrew), [from source](#from-source), [Before opening Inlay](#before-opening-inlay), [Signing](#signing)
+- [First steps](#first-steps), with a short [glossary](#the-words-used-here)
+- **[Keyboard shortcuts](#keyboard-shortcuts)**: [workspaces](#workspaces), [windows](#windows), [layouts](#layouts), [service mode](#service-mode-cmd-alt-shift-s), [resize mode](#resize-mode-cmd-alt-shift-r), [how to](#how-to), [change or remove one](#change-or-remove-a-shortcut)
+- [Tiling](#tiling), [Gaps](#gaps), [Moving the focus and the windows](#moving-the-focus-and-the-windows-focus-swap-and-move), [Animations](#animations)
+- [Configuration](#configuration), with the [config keys](#config-keys)
+- [Menu bar](#menu-bar), [Themes](#themes), [Window borders](#window-borders)
+- [The CLI](#the-cli)
+- [Troubleshooting](#troubleshooting), [Uninstallation](#uninstallation)
+- [Upgrading from an older version](#upgrading-from-an-older-version)
+- [Project status](#project-status), [Development](#development), [Attribution and license](#attribution-and-license)
+
+</details>
+
+<p align="center"><img src="docs/images/hero.png" alt="Illustration of a desktop managed by Inlay: four tiled windows (an editor with inlay.lua, a browser, a terminal and a notes app) as an example of the look: gaps of 8 points, a border of 4 points around each window (the shipped border is 2 points), gray for the inactive ones and orange for the focused one, and the workspaces 1 to 6 as chips in the menu bar, with 2 marked as the focused one" width="880"></p>
+
+<sub>About the images of this page: the ones marked **Real render** are drawn by Inlay itself, off screen, with the
+same code that draws the menu bar item and the borders (see [Development](#development)); the
+ones marked **Real output** are text printed by the scripts and the CLI; and the ones marked **Illustration**,
+like the one above and all the animations, are drawings that follow the rules of the layout, not screenshots.</sub>
 
 ## Requirements
 
-- macOS 14 or later on Apple Silicon (tested on macOS 27).
-- To build it from source: Xcode Command Line Tools with Swift 6.2 or later (`xcode-select --install`), and an
+- macOS 14 or later on Apple Silicon (tested on macOS 27). That is all you need with Homebrew.
+- **Only to build it from source**: Xcode Command Line Tools with Swift 6.2 or later (`xcode-select --install`), and an
   Internet connection the first time it is built (SwiftPM downloads three dependencies from GitHub).
 
 ## Installation
 
 ### With Homebrew
 
+Read [Before opening Inlay](#before-opening-inlay) first: quit AeroSpace and JankyBorders if you run them, and
+allow the Accessibility permission.
+
 ```sh
 brew install --cask de-hv/tap/inlay
 ```
 
+> **The first time, macOS blocks it**: the app is not notarized by Apple. Click *Done* (not *Move to Trash*), then
+> *System Settings → Privacy & Security → Open Anyway*. Or remove the quarantine:
+> `xattr -dr com.apple.quarantine /Applications/Inlay.app`. Each upgrade brings a new download, blocked again.
+
 It installs the app of the latest [release](https://github.com/de-hv/inlay/releases) in `/Applications` and links
 the `inlay` CLI in the `bin` folder of Homebrew. Nothing is built, so the Command Line Tools are not needed.
 
-- **The first time, macOS blocks it**: the app is not notarized by Apple. Click *Done* (not *Move to Trash*),
-  then *System Settings → Privacy & Security → Open Anyway*. Or remove the quarantine:
-  `xattr -dr com.apple.quarantine /Applications/Inlay.app`. Each upgrade brings a new download, blocked again.
 - **The config**: without one, Inlay creates a short `~/.config/inlay/inlay.lua` when it starts: your
   config goes over the built-in one, so it only has what is yours (see [Configuration](#configuration)). To use a folder of your own instead: `inlay config --use ~/.dotfiles/inlay` (see
   [Changing the config from the CLI](#changing-the-config-from-the-cli)).
 - **Start at login**: open Inlay once (`open -a Inlay`). With `start_at_login = true` in the config (the built-in
   one has it) it adds itself to the login items.
-- Then allow it in the Accessibility permission (see [Before opening Inlay](#before-opening-inlay)).
+- Then allow it in the Accessibility permission, and go on with [First steps](#first-steps) (see [Before opening Inlay](#before-opening-inlay)).
 
 To update it:
 
@@ -120,23 +86,8 @@ brew upgrade --cask inlay
 ```
 
 Homebrew quits Inlay before replacing it; open it again afterwards. Your config is outside of the app: an upgrade
-never touches it. **From 0.2 to 0.3**: the config is Lua now, `inlay.lua`. An `inlay.toml` that you never edited
-is replaced on its own; one of your own isn't read anymore, and Inlay says so and uses its built-in config until
-you write your `inlay.lua` (see [Configuration](#configuration)). **From 0.3 to 0.4**: the colors come from a theme, `material`
-without the key `theme`. An `inlay.lua` that you never edited is replaced on its own; in one of your own, the
-colors you set in `borders` and `menu_bar` still win over the theme: drop them to use one (see [Themes](#themes)).
-**From 0.4 to 0.5**: your config goes over the built-in config of Inlay, which has the rest, so your
-`inlay.lua` only needs what is yours (see [Configuration](#configuration)). An `inlay.lua` that you never edited
-is replaced by the short one. A full config of yours keeps working: it repeats the values of Inlay (`inlay config
---show --mine` lists them). Three things change: the built-in config sends no app to a workspace (put yours in
-`workspaces`), your window rules go before the ones of Inlay, and `configVersion` and the other keys of
-AeroSpace are unknown keys: drop them. `inlay config --get`/`--all-keys` are `inlay config --show` now.
-**From 0.5 to 0.6**: the config is made of calls, like the Lua config of Hyprland: `inlay.config({ … })`,
-`inlay.bind`, `inlay.window_rule`, `inlay.workspace`… instead of a table that `inlay.lua` returns, and
-`require('name')` runs a file without `inlay.merge` (see [Configuration](#configuration)). An `inlay.lua` that
-you never edited is replaced on its own. One of your own that returns a table gets an error that says how to move
-it: the table goes whole in `inlay.config({ … })`, and the key bindings and the rules can stay there or move to
-their functions.
+never touches it. What changes from one version to another, and what to do about it, is in
+[Upgrading from an older version](#upgrading-from-an-older-version).
 
 ### From source
 
@@ -155,7 +106,7 @@ the log. With 24-bit colors (`COLORTERM=truecolor`) it uses the colors of Materi
 elsewhere the 16 colors of the terminal, and with `NO_COLOR` or in a pipe, plain text. Before anything is done,
 the list says what every step will do (where it installs and links, what happens to your config) and waits
 for a key: **Enter installs, Esc cancels** (`--yes` skips the question). What
-doesn't fit in the line of a step (a backup that was made, a warning) is said below the list when it is done.
+doesn't fit in the line of a step (a backup that was made, a warning) is said under the list of steps, in the terminal, when it is done.
 Nothing in the list wraps, also in a narrow terminal, and what you type while it works isn't shown. Then it:
 
 1. builds `Inlay.app` and signs it with a local identity, so that macOS keeps the Accessibility permission
@@ -172,10 +123,10 @@ Nothing in the list wraps, also in a narrow terminal, and what you type while it
    symbolic link (one you keep in a dotfiles repo, for example). See
    [Your own config folder](#your-own-config-folder). Without a terminal to ask on (stdin is not a TTY) it
    asks nothing. It checks the config with the parser of the app it has just installed: its errors and
-   warnings go below the list (they never stop the installation);
+   warnings are printed under the list of steps (they never stop the installation);
 5. **opens Inlay**.
 
-It ends with one line, `✓ Inlay 0.3.0 is installed  2m 31s · inlay uninstall removes it`, and what to do the
+It ends with one line, `✓ Inlay <version> is installed  <time> · inlay uninstall removes it`, and what to do the
 first time: allow Inlay in the Accessibility permission (see [Before opening Inlay](#before-opening-inlay)).
 
 <p align="center"><img src="docs/images/terminal-install.png" alt="Real output of ./install.sh in a terminal: the header, and the six steps in three groups (Prepare, Install and Configure, each one 2/2), each step marked done with its detail: the requirements, the build (signed, 2m 14s), the app in /Applications, the CLI in ~/.local/bin, the config linked from ~/.config/inlay to ~/.dotfiles/inlay, and Inlay running in the menu bar; then the line that says it is installed and the Accessibility permission to allow the first time" width="880"></p>
@@ -198,8 +149,7 @@ It can be run as many times as needed: it updates what is installed, quitting th
 
 ### Your own config folder
 
-On every run, also when you already have a config, `install.sh` asks, in a menu right below the line of the
-config:
+On every run, also when you already have a config, `install.sh` asks, in a menu that opens under the `Config` line of the steps in the terminal:
 
 ```
   Configure  0/2
@@ -291,25 +241,494 @@ fails until it is there).
   If Inlay appears enabled in the list but keeps asking for it (it happens after rebuilding with an ad hoc
   signature), remove it from the list with the "−" button and open Inlay again.
 
-### Signing
+## First steps
 
-macOS ties the Accessibility permission to the signature of the app. That is why `install.sh` signs **by
-default with a stable identity**: it creates, only once, a self-signed identity ("Inlay Local Code Signing") in
-your login keychain and signs with it, so the permission is kept across builds. macOS may ask for the keychain
-password the first time `codesign` uses the key: choose "Always Allow". If the identity cannot be created or
-used, the app is signed ad hoc and a warning is shown.
+### The words used here
 
-On a Mac where the identity does not exist yet (a fresh clone on another machine) the same `./install.sh`
-creates it: nothing has to be passed.
+- **Tiling**: the windows fill the screen side by side or stacked, without overlapping; Inlay sizes them and rearranges
+  them when one opens or closes.
+- **Floating**: a window that Inlay does not tile: it keeps its own size and position. Dialogs, popups and, until
+  you say otherwise, the windows of apps without a workspace float.
+- **Workspace**: a group of windows; one workspace is visible at a time on each monitor. Inlay has 7, `1` to `7`.
+- **Container** and **root container**: the tiling of a workspace is a tree. A window sits in a container (a row
+  or a column of windows); the root container is the one at the top of the workspace, and a container inside
+  another one takes the opposite orientation.
+- **Dwindle**: how new windows are placed: each one splits the window that was focused, so the windows make a
+  spiral. It is also an arrangement of a whole workspace.
+- **Grid** and **row**: the other two arrangements of a workspace: a balanced grid, and a single row.
+- **Binding mode**: a set of keys that only work while you are in it. `main` is the normal one; `service` and
+  `resize` are the others (see [Keyboard shortcuts](#keyboard-shortcuts)).
+- **Theme**: the colors of the borders and of the menu bar item (see [Themes](#themes)).
+- **Bundle id**: the identifier of an app, like `com.apple.finder`: how a config names an app (`inlay list-apps` prints them).
+- **CLI**: the `inlay` command of a terminal. It runs the same commands as the shortcuts (see [The CLI](#the-cli)).
 
-With `--adhoc-signing` the identity is not used: the ad hoc signature is enough to run Inlay on this Mac, but
-the permission is lost **every time it is rebuilt** and has to be granted again. (`--stable-signing` is still
-accepted: it is now what is done by default.)
+### Your first ten minutes
 
-`scripts/build-app.sh` signs with that identity if it already exists (it never creates it) and ad hoc if not;
-`scripts/build-app.sh --sign-identity -` forces the ad hoc signature.
+1. **Open Inlay**: `open -a Inlay` (`install.sh` opens it by itself). From Homebrew, the first time macOS blocks
+   it (see [With Homebrew](#with-homebrew)).
+2. **Allow Accessibility** in *System Settings › Privacy & Security › Accessibility* (see
+   [Before opening Inlay](#before-opening-inlay)). Until then the menu bar item shows a warning triangle and
+   nothing is tiled.
+3. **Look at the menu bar item**: the workspaces `1` to `7`, with the focused one marked. A click opens its menu
+   (see [Menu bar](#menu-bar)).
+4. **Open two windows**, of two apps. They **float**: where they open, with their own size. The built-in config
+   leaves an app that has no workspace floating, so that Inlay never rearranges what you didn't ask for.
+5. **Tile them**: focus each window and press `cmd-alt-shift-f`. The same key floats a tiled window again.
+6. **Focus, move and resize**: `cmd-alt-←` and `cmd-alt-→` focus the other window; `cmd-alt-shift-←` moves the
+   window; `cmd-alt-shift-r` enters the resize mode, `↑` and `↓` resize, `esc` leaves it (and reloads the config).
+7. **Change workspace**: `cmd-alt-2` goes to workspace 2, `cmd-alt-shift-2` moves the focused window there, and
+   `cmd-alt-1` goes back.
+8. **Assign your first app to a workspace**: `inlay list-apps` prints the bundle id of every running app. Then put
+   it in the workspaces of `~/.config/inlay/inlay.lua` (*Open inlay.lua…* in the menu of the menu bar item opens it). The windows of an app that has a workspace are tiled and go
+   to it, each time they open:
 
-### Configuration
+   ```lua
+   inlay.workspace({ id = '1', name = 'Terminals', key = '1', apps = { 'com.apple.Terminal' } })
+   inlay.workspace({ id = '2', key = '2' })
+   inlay.workspace({ id = '3', key = '3' })
+   ```
+
+   Your list **replaces the 7 of the built-in config**: add every workspace you want, with or without apps
+   (see [Configuration](#configuration)).
+9. **Save the file.** Inlay reloads it on its own (`auto_reload_config`), and the menu says when. If the Lua has an
+   error, a window shows it with its file and line, and the config in use stays (see
+   [Troubleshooting](#troubleshooting)).
+10. **Pause and quit.** *Pause Inlay* in the menu (or `inlay enable off`) stops the layouts and removes the
+    borders; `inlay enable on` resumes (the same button of the menu toggles it). *Quit Inlay* removes the borders and **puts every window back**: centered
+    on its monitor, with the size it had when it floated, or else filling the visible area. They are not tiled
+    anymore, and a window can end up on top of another one. Inlay opens again at your next login
+    (`start_at_login`, on in the built-in config); to open it now, `open -a Inlay`.
+
+## Keyboard shortcuts
+
+These are the shortcuts that Inlay brings (the key bindings of [`builtin-config.lua`](./builtin-config.lua)). They
+work without any config of yours. `inlay config --show bind` lists the ones in use.
+
+**The keys.** `cmd` is Command ⌘, `alt` is Option ⌥ and `shift` is Shift ⇧. `cmd-alt-shift-d` is ⌘⌥⇧D. Shift is
+only added when `cmd-alt` alone collides with another app: `cmd-alt-d` is the Dock of macOS, `cmd-alt-f` and
+`cmd-alt-r` are Replace and the regex toggle in VS Code and Zed, `cmd-alt-s` is Save All, `cmd-alt-w` closes all the
+windows in Finder.
+
+**Binding modes.** A *mode* is a set of keys that only work while you are in it. Inlay has three: `main`, the normal
+one, with the shortcuts of the tables below that have a modifier, and two more, `service` and `resize`, whose keys
+are plain (`r`, `f`, the arrows…) because they only exist inside the mode.
+
+- **Enter** from `main`: `cmd-alt-shift-s` for `service`, `cmd-alt-shift-r` for `resize`.
+- **Leave** with the same key that entered, or with `esc` (it also reloads the config). Many keys leave the mode
+  on their own once they have done their job: it is marked in the *Command* column of the tables with
+  `mode main`. The ones that don't (the arrows of `service`, the resize keys of `resize`) let you repeat the
+  action until you leave.
+- **You are in a mode when** the marker of the focused workspace in the menu bar carries its initial (`S`, `R`;
+  `menu_bar.show_mode`, on by default), and the menu of the item names the mode and the key that leaves it. Some themes
+  also color the border of the focused window (`borders.mode_colors`).
+
+### Workspaces
+
+| Shortcut | What it does | Command |
+|---|---|---|
+| `cmd-alt-1` … `cmd-alt-7` | Go to workspace 1 … 7 | `workspace <n>; mode main` |
+| `cmd-alt-shift-1` … `cmd-alt-shift-7` | Move the focused window to workspace 1 … 7, keeping its layout (a floating window floats there, a tiling one splits a window there, one in fullscreen takes a place in the layout) | `move-node-to-workspace <n>` |
+
+Workspace 6 goes to the secondary display when there are exactly two displays, and to the main one otherwise.
+With your own `inlay.workspace({ … key = … })` the shortcut is `cmd-alt-<key>` and `cmd-alt-shift-<key>`, and
+`workspace_keys` changes the modifiers (see [Configuration](#configuration)).
+
+### Windows
+
+| Shortcut | What it does | Command |
+|---|---|---|
+| `cmd-alt-←` `↓` `↑` `→` | Focus the window next to the focused one, on that side | `focus left` · `down` · `up` · `right` |
+| `cmd-alt-shift-←` `↓` `↑` `→` | Move the window: it leaves its column or row and the layout changes its shape | `move left` · `down` · `up` · `right` |
+| `cmd-alt-enter` | Fullscreen on and off (the one of Inlay: the window grows to the whole screen, not the native fullscreen of macOS) | `fullscreen` |
+| `cmd-alt-shift-f` | Float a tiling window, or put a floating one in the layout. Also takes a window out of fullscreen | `fullscreen off; layout floating tiling` |
+
+### Layouts
+
+| Shortcut | What it does | Command |
+|---|---|---|
+| `cmd-alt-e` | **E**qualize: the windows of the workspace get the same size again | `balance-sizes` |
+| `cmd-alt-g` | Arrange the workspace as a **g**rid | `arrange-workspace grid` |
+| `cmd-alt-shift-d` | Arrange the workspace as a **d**windle (each window splits the previous one: a spiral) | `arrange-workspace dwindle` |
+| `cmd-alt-shift-w` | Arrange the workspace as a **w**ide row | `arrange-workspace row` |
+
+The three `arrange-workspace` shortcuts rebuild the tiling out of the tiling windows of the workspace; the floating
+ones stay where they are (see [Tiling](#tiling)).
+
+### Service mode (`cmd-alt-shift-s`)
+
+For what changes the structure of the layout. The keys have no modifiers.
+
+| Shortcut | What it does | Command |
+|---|---|---|
+| `←` `↓` `↑` `→` | **Swap** the focused window with its neighbor on that side: the layout keeps its shape. Stays in the mode: press again to keep swapping | `swap left` · `down` · `up` · `right` |
+| `shift-←` `↓` `↑` `→` | **Group** (*join*) the focused window with its neighbor on that side: the two go into one new container, one above the other (or side by side), taking the place of the neighbor. Leaves the mode | `join-with <direction>; mode main` |
+| `r` | **Reset** the layout: every tiling window goes to the root container, with the same size, in one row or one column (the orientation of the root container: a row with the built-in `default_root_container_orientation`). The floating ones stay. Leaves the mode | `flatten-workspace-tree; mode main` |
+| `f` | Float or tile the focused window: the way to rescue a window that looks like a popup. Leaves the mode | `layout floating tiling; mode main` |
+| `w` | Send every window back to the workspace of its app, after waking up with an external display. It runs all the window rules again: a window that you moved or floated on purpose goes back too. Leaves the mode | `run-callback on_window_detected --for-every-window; mode main` |
+| `esc` | Reload the config and leave the mode | `reload-config; mode main` |
+| `cmd-alt-shift-s` | Leave the mode | `mode main` |
+
+### Resize mode (`cmd-alt-shift-r`)
+
+| Shortcut | What it does | Command |
+|---|---|---|
+| `↑` or `=` | Make the focused window 50 points bigger, in the direction of its row or column. The neighbors give the space. Stays in the mode, and it stops at `tiling.min_window_size` | `resize smart +50` |
+| `↓` or `-` | Make it 50 points smaller | `resize smart -50` |
+| `r` | **Reset** the layout, like in `service`. Leaves the mode | `flatten-workspace-tree; mode main` |
+| `esc` | Reload the config and leave the mode | `reload-config; mode main` |
+| `cmd-alt-shift-r` | Leave the mode | `mode main` |
+
+### How to
+
+**Group two windows.** Three windows side by side, and you want `A` and `B` as a group:
+
+1. Focus `A` (`cmd-alt-←` `→`).
+2. `cmd-alt-shift-s`: service mode.
+3. `shift-→`: `A` joins with its neighbor on the right, `B`. You are back in `main`.
+
+```text
+ before                       after
++-----+-----+-----+          +-----------+-----------+
+|     |     |     |          |     A     |           |
+|  A  |  B  |  C  |    ->    +-----------+     C     |
+|     |     |     |          |     B     |           |
++-----+-----+-----+          +-----------+-----------+
+```
+
+The group takes the place of the neighbor; the window that you had focused goes first (above or on the left when
+you join toward the right or down, below or on the right when you join toward the left or up). With only two
+windows in the workspace, joining turns the row into a column: the group is the whole workspace, and a container with
+a single child is flattened. To **ungroup**: focus a window of the group and press `cmd-alt-shift-←` or `→` to move
+it out (`cmd-alt-shift-←` on `A` puts it back on the left). Or press `r` in service mode: every window goes back to
+one row or one column.
+
+**Swap two windows.** `cmd-alt-shift-s`, then the arrow toward the window to swap with, as many times as you
+want, and `esc` (or `cmd-alt-shift-s` again) to leave. Unlike `cmd-alt-shift-` + arrow (`move`), swapping keeps the
+shape of the layout.
+
+**Resize.** `cmd-alt-shift-r`, then `↑` or `=` to make the focused window bigger and `↓` or `-` smaller, until you
+are happy; `esc` leaves (and reloads the config). `cmd-alt-e` gives all the windows the same size again, without a
+mode.
+
+**Make a window float or tile.** `cmd-alt-shift-f` floats a tiling window, in the middle of the screen, and tiles
+a floating one. The window of an app without a workspace floats where it opens (see
+[Configuration](#configuration)): `cmd-alt-shift-f` puts it in the layout. In `service` mode, `f` does the
+same and leaves the mode.
+
+### Change or remove a shortcut
+
+In your `inlay.lua` (or a file that you `require`). Your key bindings go over the ones of Inlay with the same
+keys, and `inlay.unbind` removes one. The second argument is the mode (`main` without it):
+
+```lua
+inlay.bind('cmd-alt-b', 'balance-sizes')                          -- one more
+inlay.bind('cmd-alt-e', 'workspace 1')                            -- replaces the one of Inlay
+inlay.unbind('cmd-alt-g')                                         -- removes it
+inlay.bind('x', 'mode main', { mode = 'service' })                -- in service mode
+inlay.unbind('r', { mode = 'resize' })
+```
+
+`inlay config --show bind` prints the key bindings in use, as calls, with where each one comes from (`-- Inlay` or
+the file and line of yours). `inlay config --show mode.service` shows one mode. An `inlay.unbind` of a key that
+Inlay doesn't bind (the ones of an older version) does nothing, with no message.
+
+**Key names.** The keys of a binding are modifiers and a key joined with `-`: `cmd-alt-shift-d`, `esc`,
+`shift-left`. The modifiers are `cmd`, `alt`, `ctrl` and `shift`. The tables above draw the arrows as ← ↓ ↑ →: in a
+config they are `left`, `down`, `up` and `right`. The names of the keys (`key_mapping.preset` is `qwerty`; with
+`dvorak` or `colemak` the letters follow that layout):
+
+| Keys | Names |
+|---|---|
+| Letters and digits | `a` … `z`, `0` … `9` |
+| Arrows | `left`, `down`, `up`, `right` |
+| Special | `enter`, `esc`, `space`, `tab`, `backspace`, `forwardDelete`, `backtick`, `sectionSign`, `home`, `end`, `pageUp`, `pageDown` |
+| Punctuation | `minus`, `equal`, `comma`, `period`, `slash`, `backslash`, `semicolon`, `quote`, `leftSquareBracket`, `rightSquareBracket` |
+| Function keys | `f1` … `f20` |
+| Keypad | `keypad0` … `keypad9`, `keypadEnter`, `keypadPlus`, `keypadMinus`, `keypadMultiply`, `keypadDivide`, `keypadEqual`, `keypadDecimalMark`, `keypadClear` |
+
+Your own names go in `key_mapping.key_notation_to_key_code` (`{ unicorn = 'q' }`).
+
+**The commands that the shipped shortcuts use**, for your own bindings (`inlay --help` lists all of them, and
+`inlay <command> --help` explains one):
+
+| Command | What it does |
+|---|---|
+| `workspace <name>` | Go to a workspace |
+| `move-node-to-workspace <name>` | Move the focused window to a workspace |
+| `focus <direction>` | Focus the window on that side |
+| `move <direction>` | Move the focused window out of its column or row, on that side |
+| `swap <direction>` | Trade places with the neighbor on that side |
+| `join-with <direction>` | Put the focused window and its neighbor in a new container |
+| `resize smart <+n or -n>` | Make the focused window bigger or smaller, in points |
+| `fullscreen [on\|off]` | Fullscreen of Inlay; without an argument, it toggles |
+| `layout floating tiling` | Toggle between floating and tiling |
+| `balance-sizes` | Give the windows of the workspace the same size |
+| `arrange-workspace dwindle\|grid\|row` | Rebuild the tiling of the workspace |
+| `flatten-workspace-tree` | Put every tiling window in the root container |
+| `mode <name>` | Enter a binding mode (`mode main` leaves it) |
+| `reload-config` | Reload the config |
+| `run-callback on_window_detected --for-every-window` | Run the window rules again for every window |
+
+## Tiling
+
+A new **tiled** window **splits the focused window in two**, like the *dwindle* layout of Hyprland: if the focused
+one is wider than it is tall they end up side by side; otherwise, stacked. The new one goes to the right or below.
+When a window is closed, its neighbor gets the space back. Only tiled windows are split: with the shipped config,
+the windows of an app that has no workspace float where they open, and `cmd-alt-shift-f` tiles one (see
+[First steps](#first-steps)).
+
+![Illustration, animated: with new_window_placement = 'dwindle', five windows open one after another. The first one takes the whole workspace; the second one splits it side by side; the third one splits the second one, which is taller than wide, in two stacked halves; the fourth and the fifth keep splitting the focused window, in a spiral. Then they are closed one by one and every time the neighbor gets the space back](docs/images/tiling-dwindle.gif)
+
+```lua
+tiling = {
+  new_window_placement = 'dwindle', -- or 'after-focused': the behavior of AeroSpace
+  split_ratio = 0.5, -- 0.1 – 0.9: fraction kept by the window that is split
+  split_target = 'focused', -- or 'cursor': the new one splits the window under the cursor
+  startup_layout = 'dwindle', -- 'grid' | 'row' | 'dwindle': the windows that were already open
+  min_window_size = 100, -- 20 – 500 pt: how far `resize` and the mouse can shrink
+},
+```
+
+#### How much each one gets
+
+(`split_ratio`, only with `dwindle`): the fraction of its space that the window that
+is split keeps, from 0.1 to 0.9. With 0.5, two halves; with 0.6, it keeps 60% and the new window gets 40%.
+
+```lua
+tiling = {
+  split_ratio = 0.5,
+},
+```
+
+![Illustration, animated: three screens side by side with split_ratio = 0.3, 0.5 and 0.7. A second window opens in each one: the first window keeps 30%, 50% and 70% of the width, and the new window gets the rest](docs/images/tiling-split-ratio.gif)
+
+#### Which window is split
+
+(`split_target`, only with `dwindle`): with `'focused'` (the default), the focused
+one; if the focused one is not tiled in that workspace, the most recent tiled one. With `'cursor'`, the tiled
+window under the mouse cursor, as in Hyprland; if there is none (the cursor is in a gap, on another monitor or
+over a fullscreen window, or the target workspace is not visible), `'focused'` applies. Floating windows do
+not count: under a floating one, the tiled window behind it is considered.
+
+```lua
+tiling = {
+  split_target = 'focused', -- or 'cursor'
+},
+```
+
+![Illustration, animated: two screens with the same three windows, the focus on window 1 and the mouse cursor over window 3. A fourth window opens. With split_target = 'focused' it splits window 1 and appears below it; with split_target = 'cursor' it splits window 3 and appears to its right](docs/images/tiling-split-target.gif)
+
+#### Minimum size
+
+(`min_window_size`, 100 pt by default): the `resize` command and dragging an edge with the
+mouse stop shrinking a window when it reaches that width or height, and they do not shrink the neighbors below
+it either when the other one is the one growing (the neighbors that still have room give up the rest). With
+the mouse, the edge that was dragged beyond it goes back to the limit on release. Reaching the limit is not an
+error: `resize` exits with code 0 and no message, the same as before (it has no `--fail-if-noop`), because in
+a resize mode with the key held down the limit is reached continuously. It only limits resizing: if the
+windows of a workspace do not fit with that size (many windows on a small monitor, or a window split several
+times), the distribution gives them less, down to the safety floor of the layout (the inner gap plus 1 pt),
+and `resize` simply does not shrink them any further. `resize` always works in screen points.
+
+```lua
+tiling = {
+  min_window_size = 100, -- 20 ... 500 points
+},
+```
+
+![Illustration, animated: two windows side by side. 'resize width -50' is run again and again on the left one, whose width goes down from 616 points in steps of 50 until it reaches a dashed line marked 'min_window_size = 100', where it stays at 100 points however many more times the command runs](docs/images/tiling-min-window-size.gif)
+
+The windows that **are already open when Inlay starts** (or when it is resumed with `inlay enable on`) are not
+placed one by one. First the `on_window_detected` rules of the config run for each of them, exactly as for a
+new window, so every window goes to the workspace of its rule (or becomes floating, or whatever the rule
+says). Then the windows are distributed, workspace by workspace, according to `startup_layout`. With apps in
+your `workspaces`, the terminals end up in workspace 1, the editors in 2, the browsers in 3, and so on, each
+workspace with its own grid. The workspaces are arranged
+once the rules of every window are over, also when macOS reports another event in the middle of the startup. The rules run once per window: later refreshes do not evaluate them again, so a
+window that you move somewhere else stays there. On resume, they only run for the windows that appeared
+while Inlay was paused. To run them again for all the open windows, use
+`inlay run-callback on_window_detected --for-every-window` (`w` in the `service` mode of the built-in config).
+
+| `startup_layout` | Result |
+|---|---|
+| `'grid'` (the fallback of the code) | Balanced grid: `ceil(√n)` columns and as many rows as needed, all rows with the same height. The last row shares its width among the windows it has: 5 windows are 3 on top and 2 below; 3 are 2 on top and 1 below |
+| `'row'` | A single row with all the windows at the same width |
+| `'dwindle'` (what the built-in config sets: what you get) | No distribution: each window enters as a new window, one after another (with `new_window_placement = 'dwindle'`, a spiral with the last ones very small) |
+
+```lua
+tiling = {
+  startup_layout = 'grid', -- 'grid' | 'row' | 'dwindle'
+},
+```
+
+![Illustration, animated: three screens with the same five overlapping windows, as they were before Inlay started, which are then arranged at once. With startup_layout = 'grid': three windows on top and two below. With 'row': a single row of five windows of the same width. With 'dwindle': a spiral, with the first window on the left half and the last two very small](docs/images/tiling-startup-layout.gif)
+
+It only affects that moment. The windows you open afterwards follow `new_window_placement`, and the grid is a
+normal tree: it can be moved, resized and rearranged with the usual commands. When resuming after a pause,
+only the workspaces in which some window appeared while Inlay was paused are rearranged; the others keep
+their arrangement.
+
+#### To arrange a workspace again
+
+At any moment, `inlay arrange-workspace dwindle|grid|row` rebuilds its tiling
+tree out of its tiling windows, in the order they have in the tree (`--workspace <name>` for another one than
+the focused one). With `dwindle` they come back one after another and each one splits the previous one, like
+new windows: two side by side on a wide screen, then the spiral, with `split_ratio`. `grid` and `row` are the
+ones of `startup_layout`. The floating windows stay where they are. The shipped config runs
+`arrange-workspace dwindle` with `cmd-alt-shift-d`: useful for a workspace that was left as a row, or with two
+windows one above the other.
+
+```lua
+mode = {
+  main = {
+    binding = {
+      ['cmd-alt-shift-d'] = 'arrange-workspace dwindle',
+    },
+  },
+},
+```
+
+A window that leaves the tiling because macOS **minimizes** it, puts it in **native fullscreen** or **hides
+its app** remembers its place (container, position, size and the neighbor that kept its space) and gets it
+back when it returns:
+
+- If its container still exists, it goes back to its position and the neighbor gives the space back.
+- If the container is gone (it had only two windows and was flattened), the neighbor is split again the same way as before.
+- If neither the container nor the neighbor is left, it enters as a new window.
+
+![Illustration, animated: three tiled windows, with a small browser window at the bottom right. The browser is minimized to the Dock and the window above it, the editor, takes its space; when the browser is restored it gets its place and its size back, and the editor gives the space back](docs/images/tiling-minimize.gif)
+
+A **minimized** window also remembers its workspace (a minimized window does not belong to any). If it is
+restored while you are in another workspace, it goes back to its own and to its place, and **the focus follows
+it**: Inlay switches to that workspace. If the place is no longer recoverable, it enters its workspace as a new
+window. Only if its workspace no longer exists (it was not persistent and was left without windows) does it
+enter as a new window in the focused workspace.
+
+Inlay **has no *accordion* layout**. Its forms, which come from AeroSpace, are accepted with a warning (not
+with an error) and are treated as `tiles`: see [The accordion layout of AeroSpace](#the-accordion-layout-of-aerospace),
+under Upgrading, for what each one becomes.
+
+## Gaps
+
+The `gaps` table sets, in points, the gaps between windows (`inner.*`) and between the windows and the edges of
+the monitor (`outer.*`). A key that you omit keeps its value in the built-in config (8 points); it is 0 only
+with `built_in_config = false`. A value can also depend on the monitor
+(`outer = { top = { { monitor = { main = 16 } }, 24 } }`: 16 on the main monitor, 24 on the others; see
+`inlay config --explain gaps`).
+
+```lua
+gaps = {
+  inner = {
+    horizontal = 8, -- between two windows that are side by side
+    vertical = 8, -- between two windows that are one above the other
+  },
+  outer = {
+    left = 8,
+    bottom = 8,
+    top = 8, -- under the menu bar
+    right = 8,
+  },
+},
+```
+
+![Illustration, animated: a screen with three tiled windows and borders of 4 points (an example: the shipped border is 2 points), drawn with four configs in turn. With all the gaps at 0 the borders of neighbors overlap and the screen cuts them; with 8 points, the gap of the shipped config, the borders of 4 points touch; with 16 points there is air between them; and with inner.horizontal = 48 and outer.top = 56 only the gap between the columns and the gap under the menu bar grow](docs/images/gaps.gif)
+
+The window borders are drawn in the gaps: see [Window borders](#window-borders) for how the two fit together.
+
+#### A window alone in its workspace
+
+It doesn't take the outer gaps: it has a gap and a border of its own,
+`borders.single_window` (see [Window borders](#window-borders)). By default a border of 2 points and a gap of
+2 points, from the edges of the visible part of the screen; with `enabled = false`, the window fills the screen
+without a border. The outer gaps and the border of `borders` come back as soon as a second tiling window joins
+it, sliding like any other change of the layout. `fullscreen` looks the same. Floating windows don't count.
+(`gaps.smart`, of a previous version, is accepted with a warning and ignored.)
+
+## Moving the focus and the windows: `focus`, `swap` and `move`
+
+**`focus left|down|up|right` (`cmd-alt` + arrow) goes to the window next to the focused one on the screen.**
+AeroSpace follows the tree instead: it goes up to the closest container with something in that direction and then
+down to the window of it that was focused last, which may be nowhere near. With *dwindle*, two columns whose
+bottom halves are split in two, `focus left` from the top right window could land on the bottom left ones.
+In Inlay it goes to the window that faces it on that side; toward a side with two windows (the two halves below),
+to the one that was focused more recently, so that going back and forth returns to the same window.
+
+The shipped config has two ways of moving the focused window with the arrows:
+
+- **Arrow in service mode (`cmd-alt-shift-s`): `swap`**. The window trades places with its neighbor and the layout keeps its
+  shape: in a left column with two windows and a right one, the bottom left window moved to the right takes the
+  place of the right one, and the right one goes to the bottom left. Toward a side with two windows, it swaps
+  with the one that was focused more recently. At the edge of the workspace nothing happens.
+- **`cmd-alt-shift` + arrow: `move`**, the one of AeroSpace. The window leaves its column or row and the layout
+  changes its shape (the bottom left window moved to the right becomes a third column).
+
+## Animations
+
+The tiling windows **slide to their place**, in 160 ms (200 ms to open, 220 ms for fullscreen and 140 ms to switch workspaces in
+the shipped config, with the `quint` and `expo` curves), when a window opens (it grows from the center of its
+tile, from 87% of its size, while its neighbor makes room for it, like the *popin* of Hyprland) or closes, when a window is moved with `swap` or `move`,
+and when the `fullscreen` command (`cmd-alt-enter`) makes a window grow from its tile to the whole screen, or
+shrink back to its tile. The native fullscreen of macOS has an animation of its own.
+The borders go with them. Switching workspaces has its own slide (below). Nothing else is animated: resizing, `balance-sizes`, the
+startup and the mouse stay instant. With *Reduce motion* (System Settings → Accessibility → Display) nothing is
+animated.
+
+#### Switching workspaces
+
+It slides the windows too, in the same duration: the windows of the workspace you leave
+go out by one side of the screen and the ones of the workspace you go to come in by the other. Toward a later
+workspace (in the order of the menu bar item) they move to the left, toward an earlier one to the right. Only
+the tiling windows slide: the floating ones appear and disappear as before.
+
+The windows never cross another screen. `workspace_switch` picks the direction, and each screen that switches
+workspace applies it as far as the screens around it allow:
+
+| `workspace_switch` | No screen around | A screen on one side | Screens on both sides | A screen below |
+|---|---|---|---|---|
+| `'horizontal'` (default) | Side to side | In and out by the free side | No slide | Side to side |
+| `'vertical'` | Through the bottom | Through the bottom | Through the bottom | No slide |
+| `'auto'` | Side to side | Through the bottom | Through the bottom | Side to side |
+
+Through the bottom means out downwards and in from below: macOS doesn't let a window above the menu bar, so the
+top of a screen can't be used. `'off'` turns the slide off and keeps the other animations.
+
+```lua
+animations = {
+  enabled = true,
+  duration = 180, -- 0 ... 500 milliseconds. 0 = no animation
+  workspace_switch = 'horizontal', -- 'horizontal' | 'vertical' | 'auto' | 'off'
+},
+```
+
+macOS only lets Inlay move the windows of other apps through the Accessibility API, one frame at a time, and
+it doesn't let it change their opacity or scale without disabling SIP: the animation moves and resizes the
+windows, nothing more. A window that is slow to resize (some browsers, Electron apps) skips frames, but it
+always ends in its exact place.
+
+#### Curves
+
+How the movement is spread over the duration, a cubic Bézier curve like the `bezier` of Hyprland. The
+presets are `quint` (the default: easeOutQuint, the curve of the windows in Hyprland and Omarchy), `expo`
+(easeOutExpo), `quick` (the one of Hyprland), `ease-out` (the curve of before), `linear`, `ease`, `ease-in-out`, `snappy` and
+`overshot` (the window goes a bit past its frame and comes back); `animations.curves` adds your own. Each kind
+of animation can have its own curve and duration: `open` (a new window), `move` (the others make room or take the
+space, `swap`, `move`), `fullscreen` and `workspace`.
+
+```lua
+animations = {
+  curve = 'ease-out',
+  open = { curve = 'overshot', duration = 220 },
+  workspace = { curve = 'snappy', duration = 160 },
+
+  curves = {
+    bounce = { 0.34, 1.56, 0.64, 1 }, -- x1, y1, x2, y2. x1 and x2 in 0 ... 1
+  },
+},
+```
+
+A curve that overshoots also resizes the window past its tile for a moment: some apps are slow to redraw that.
+
+## Configuration
 
 Inlay reads `~/.config/inlay/inlay.lua` (or `$XDG_CONFIG_HOME/inlay/inlay.lua`) or else `~/.inlay.lua`; if
 both exist, it warns about the ambiguity and loads neither. The app and the CLI both use that same file, and
@@ -333,7 +752,7 @@ inlay.window_rule({ match = { app_id = 'com.1password.1password' }, run = 'layou
 |---|---|
 | `inlay.config(values)` | Any key of the config, in a table. Many calls are merged in order: the tables key by key, the lists one after the other, the last value wins |
 | `inlay.theme(theme)` | `theme`: a name, or a table (see [Themes](#themes)) |
-| `inlay.workspace(workspace)` | A workspace: `{ id = '1', name = 'Terminals', key = 'h', apps = { … } }` |
+| `inlay.workspace(workspace)` | A workspace: `{ id = '1', name = 'Terminals', key = '1', apps = { … } }` |
 | `inlay.bind(keys, command, options?)` | A key binding: a command or a list of them. `{ mode = 'service' }` for a binding mode (`main` without it) |
 | `inlay.unbind(keys, options?)` | Removes a key binding of the built-in config |
 | `inlay.window_rule(rule)` | A window rule, in the order of the calls; `'workspaces'` marks the place of the rules of the apps of the workspaces |
@@ -351,8 +770,8 @@ file may also return a value of its own (a palette) for the ones that require it
 
 ```lua
 -- ~/.config/inlay/inlay.lua
-require('workspaces')   -- workspaces.lua: inlay.workspace({ id = '1', key = 'h', apps = { … } }) …
-require('binds')        -- binds.lua: inlay.bind('cmd-alt-shift-b', 'balance-sizes') …
+require('workspaces')   -- workspaces.lua: inlay.workspace({ id = '1', key = '1', apps = { … } }) …
+require('binds')        -- binds.lua: inlay.bind('cmd-alt-e', 'balance-sizes') …
 require('rules')
 inlay.config({ borders = { width = 2 } })
 ```
@@ -367,10 +786,11 @@ so. From 0.3.0 to 0.6.1 the keys were camelCase; **since 0.6.2 they are snake_ca
 camelCase or with dashes gets its new name in the error (`cornerRadius` and `corner-radius` are `corner_radius`,
 `onWindowDetected` and `[[on-window-detected]]` are `on_window_detected`, and the `if` of a rule is `match`).
 
-**Your config only says what is yours.** It goes over the **built-in config** of Inlay,
+#### Your config only says what is yours
+
+It goes over the **built-in config** of Inlay,
 [`builtin-config.lua`](./builtin-config.lua), which travels inside the app (`Inlay.app/Contents/Resources`) and
-is the config in use when you have none: 7 workspaces without apps, the key bindings on `cmd-alt-ctrl-…` and
-`cmd-alt-shift-…`, the `service` and `resize` modes, the window rules, the gaps, the animations, the menu bar item
+is the config in use when you have none: 7 workspaces without apps, the key bindings (`cmd-alt-…`, see [Keyboard shortcuts](#keyboard-shortcuts)), the `service` and `resize` modes, the window rules, the gaps, the animations, the menu bar item
 and the borders. The layers, each one over the one before:
 
 1. the defaults of the code (the "Fallback value" of each key in the reference);
@@ -385,15 +805,17 @@ How your config goes over the built-in one:
 | A table | Merged key by key, also the tables in it: the keys you don't write keep the values of Inlay | `inlay.config({ menu_bar = { per_monitor = true } })` |
 | A value | Replaces the one of Inlay | `inlay.config({ gaps = { inner = { horizontal = 12 } } })` |
 | A list (`persistent_workspaces`, `after_startup_command`…) | Replaces the one of Inlay, whole | `inlay.on('start', 'workspace 1')` |
-| Your workspaces | Replace the ones of Inlay, all of them | `inlay.workspace({ id = '1', key = 'h' })` |
+| Your workspaces | Replace the ones of Inlay, all of them | `inlay.workspace({ id = '1', key = '1' })` |
 | `theme` | Replaces the one of Inlay, whatever it is | `inlay.theme('nord')` |
-| A key binding | Added, or replaces the one of Inlay with the same keys; `inlay.unbind` removes it | `inlay.unbind('cmd-alt-shift-b')` |
+| A key binding | Added, or replaces the one of Inlay with the same keys; `inlay.unbind` removes it | `inlay.unbind('cmd-alt-e')` |
 | A window rule | Goes **before** the rules of Inlay: the first rule that matches is the one that runs | `inlay.window_rule({ match = { app_id = '…' }, run = 'layout floating' })` |
 | `built_in_config = false` | Your config alone, over the defaults of the code: no workspaces, key bindings or rules of Inlay | `inlay.config({ built_in_config = false })` |
 
 The errors still point at your keys (`borders.width: width must be in [1, 20] range`).
 
-**The config of a new install is short.** [`inlay.lua`](./inlay.lua), at the root of the repo, is what
+#### The config of a new install is short
+
+[`inlay.lua`](./inlay.lua), at the root of the repo, is what
 `install.sh` copies to `~/.config/inlay/inlay.lua`, and what the app creates there when it starts without a
 config (Homebrew): a header with the commands below, `inlay.theme('material')` and a commented example of
 the workspaces with apps. A default config of a previous version, never edited, is replaced by it (and kept as
@@ -401,22 +823,24 @@ the workspaces with apps. A default config of a previous version, never edited, 
 symbolic link is never written. Keep your config in a folder of your own and link it (the question of
 `install.sh`, `--config-link`, or `inlay config --use <folder>`).
 
-**Workspaces.** The built-in config has 7 workspaces, `1` to `7` on the keys `h j k l u i o` (6 on the
+#### Workspaces
+
+The built-in config has 7 workspaces, `1` to `7` on the keys `1` to `7` (6 on the
 secondary display when there are two), without apps: no app goes anywhere until you say so. Yours replace them:
 
 ```lua
-inlay.workspace({ id = '1', name = 'Terminals', key = 'h', apps = { 'com.mitchellh.ghostty' } })
-inlay.workspace({ id = '2', name = 'Code',      key = 'j', apps = { 'dev.zed.Zed', 'com.microsoft.VSCode' } })
-inlay.workspace({ id = '6', name = 'Other',     key = 'i', monitor = { 'secondary', 'main' } })
-inlay.workspace({ id = '7', name = 'Free',      key = 'o' })
+inlay.workspace({ id = '1', name = 'Terminals', key = '1', apps = { 'com.mitchellh.ghostty' } })
+inlay.workspace({ id = '2', name = 'Code',      key = '2', apps = { 'dev.zed.Zed', 'com.microsoft.VSCode' } })
+inlay.workspace({ id = '6', name = 'Other',     key = '6', monitor = { 'secondary', 'main' } })
+inlay.workspace({ id = '7', name = 'Free',      key = '7' })
 ```
 
 From the list, Inlay makes the persistent workspaces (the ones the menu bar item always shows), the monitor of
-each one (`'main'` without one), two key bindings for each workspace with a `key` (`cmd-alt-ctrl-<key>` goes to
+each one (`'main'` without one), two key bindings for each workspace with a `key` (`cmd-alt-<key>` goes to
 it, `cmd-alt-shift-<key>` moves the focused window there; `workspace_keys = { focus = …, move = … }` changes the
 modifiers, `false` drops them: `inlay.config({ workspace_keys = { … } })`) and a window rule for each app, which tiles its windows and sends them to the
-workspace. The `name` shows in the menu of the menu bar item (*Workspace 2 · Code · Zed*). A key binding of
-yours with the same keys wins. The bundle id of an app: `inlay list-apps`.
+workspace. The `name` shows in the menu of the menu bar item (*Workspace 2 · Code · Zed*). A key binding with the
+same keys, of yours or of the built-in config, wins (see [From 0.7.0 to 0.7.1](#from-070-to-071)). The bundle id of an app: `inlay list-apps`.
 
 **The window rules** are checked from top to bottom, and **the first one that matches a window is the only one
 that runs for it** (a rule with `check_further_callbacks = true` lets the next ones run too). In the config in use
@@ -451,7 +875,9 @@ it in the `apps` of a workspace, or write a rule for it (`run = 'layout tiling'`
 every rule it runs once per window: a window that you tile stays tiled, until you run the rules again by hand
 (`w` in the `service` mode).
 
-**The config in use: `inlay config --show`.** It prints the whole config as the calls that make it
+#### The config in use: `inlay config --show`
+
+It prints the whole config as the calls that make it
 (`inlay.config`, `inlay.workspace`, `inlay.bind`, `inlay.window_rule`), every value with where it comes from
 (yours, with the file and the line of the call; the theme; Inlay; or the default of the code) and its possible
 values. Copy a line to your config to change it:
@@ -480,7 +906,7 @@ inlay.config({
     },
   },
 })
-inlay.bind('cmd-alt-shift-b', 'balance-sizes')                       -- Inlay
+inlay.bind('cmd-alt-e', 'balance-sizes')                       -- Inlay
 inlay.bind('cmd-alt-t', 'exec-and-forget open -a Terminal')          -- yours (binds.lua:4)
 inlay.bind('esc', { 'reload-config', 'mode main' }, { mode = 'service' })  -- Inlay
 ```
@@ -512,7 +938,9 @@ inlay config --explain inlay           # how a config is made, and every functio
 
 <p align="center"><img src="docs/images/terminal-cli.png" alt="Real output of two commands in a terminal: 'inlay config --explain borders.width' prints the line that opens the borders table, the comment that explains the key, its possible values (1 ... 20), its fallback value and 'width = 4'; 'inlay list-workspaces --all' prints the workspaces 1 to 6, one per line" width="880"></p>
 
-**Autocompletion in your editor.** Inlay carries the types of its config for
+#### Autocompletion in your editor
+
+Inlay carries the types of its config for
 [lua-language-server](https://luals.github.io) (the Lua extension of Zed, of VS Code, Neovim…): every key, its
 values and what it does, as you type and on hover. Once, in the config folder:
 
@@ -534,18 +962,20 @@ stay.
 
 A test fails if the config parser accepts a key that the reference does not document, or the other way round.
 
-**Inlay follows the files.** With `auto_reload_config = true` (it is set in the built-in config; the
-default of the key is `false`), Inlay reloads the config when `inlay.lua`, one of the files it requires or one
+#### Inlay follows the files
+
+With `auto_reload_config = true` (the default: the fallback of the code, and
+what the built-in config sets), Inlay reloads the config when `inlay.lua`, one of the files it requires or one
 of your themes is saved, and the menu bar item and the borders show the new values right away. Creating a file that `require`
 didn't find reloads it too. It works when `~/.config/inlay` is a symbolic link to a folder of yours, when a
 file is a link, with editors that save by writing a new file and renaming it over the old one, and when a link
 is pointed somewhere else. A save with an error (Lua that doesn't run, or a call of inlay with a wrong argument) is not
 applied (the previous config stays, and a window shows the error with its file and line); the next save is
 picked up as usual.
-Without that key, reload by hand: `inlay reload-config` or *Reload Config* in the menu.
+With `auto_reload_config = false`, reload by hand: `inlay reload-config` or *Reload Config* in the menu.
 
 ```lua
-inlay.config({ auto_reload_config = true }) -- the built-in one. With false: reload with 'inlay reload-config' or from the menu
+inlay.config({ auto_reload_config = true }) -- the default. With false: reload with 'inlay reload-config' or from the menu
 ```
 
 Nothing shows up on the screen after a reload: the menu says when the config was reloaded last. A
@@ -567,7 +997,7 @@ inlay.config({
 })
 ```
 
-**General**
+##### General
 
 | Key | Default | What it does |
 |---|---|---|
@@ -582,7 +1012,7 @@ inlay.config({
 | `default_root_container_orientation` | `'horizontal'` | `horizontal` · `vertical` · `auto` (by the shape of the monitor) |
 | `theme` | `'material'` | The look of the borders and of the menu bar: a name, a table, or `{ dark = …, light = … }`. Also `inlay.theme(…)`. See [Themes](#themes) |
 
-**Callbacks** (also `inlay.on(event, …)`)
+##### Callbacks (also `inlay.on(event, …)`)
 
 | Key | Default | What it does |
 |---|---|---|
@@ -591,17 +1021,17 @@ inlay.config({
 | `on_mode_changed` | `{}` | Commands that run when the binding mode changes (`inlay.on('mode_changed', …)`) |
 | `exec_on_workspace_change` | `{}` | A program and its arguments, run when the focused workspace changes (`inlay.on('workspace_changed', …)`). It gets `INLAY_FOCUSED_WORKSPACE` and `INLAY_PREV_WORKSPACE` |
 
-**Workspaces & monitors**
+##### Workspaces & monitors
 
 | Key | Default | What it does |
 |---|---|---|
-| `workspaces` | 7 workspaces, `1`–`7` on `h j k l u i o` | Your workspaces: `{ id, name, key, monitor, apps }` each. Better with `inlay.workspace(…)`. Yours replace the ones of Inlay |
-| `workspace_keys.focus` | `'cmd-alt-ctrl'` | Modifiers of the binding that goes to a workspace (`<focus>-<key>`). `false`: no such bindings |
+| `workspaces` | 7 workspaces, `1`–`7`, with their number as key | Your workspaces: `{ id, name, key, monitor, apps }` each. Better with `inlay.workspace(…)`. Yours replace the ones of Inlay |
+| `workspace_keys.focus` | `'cmd-alt'` | Modifiers of the binding that goes to a workspace (`<focus>-<key>`). `false`: no such bindings |
 | `workspace_keys.move` | `'cmd-alt-shift'` | Modifiers of the binding that moves the focused window there. `false`: no such bindings |
 | `persistent_workspaces` | made from `workspaces` | Workspaces that stay alive without windows: the ones the menu bar item always shows |
 | `workspace_to_monitor_force_assignment` | made from `workspaces` | Workspace = a monitor pattern (`'main'`, `'secondary'`, a number, a regex of its name) or a list of them |
 
-**Layout: `gaps`** (in points)
+##### Layout: `gaps` (in points)
 
 | Key | Default | What it does |
 |---|---|---|
@@ -609,7 +1039,7 @@ inlay.config({
 | `gaps.inner.vertical` | `8` | Between two windows one above the other |
 | `gaps.outer.left` · `.right` · `.top` · `.bottom` | `8` | Between the windows and the edges of the monitor. A value can be per monitor: `{ { monitor = { main = 16 } }, 24 }` |
 
-**Layout: `tiling`**
+##### Layout: `tiling`
 
 | Key | Default | What it does |
 |---|---|---|
@@ -620,7 +1050,7 @@ inlay.config({
 | `tiling.min_window_size` | `100` | The smallest size, in points, that resizing leaves to a window: `20` … `500` |
 | `focus_follows_mouse.enabled` | `false` | The window under the mouse cursor gets the focus |
 
-**Animations: `animations`** (also `inlay.animation({ leaf = …, … })`)
+##### Animations: `animations` (also `inlay.animation({ leaf = …, … })`)
 
 | Key | Default | What it does |
 |---|---|---|
@@ -634,7 +1064,7 @@ inlay.config({
 | `animations.workspace` | `{ curve = 'expo', duration = 140 }` | The windows that slide when switching workspaces |
 | `animations.curves` | `{}` | Curves of your own: name = `{ x1, y1, x2, y2 }`. Also `inlay.curve(…)` |
 
-**Menu bar: `menu_bar`**
+##### Menu bar: `menu_bar`
 
 | Key | Default | What it does |
 |---|---|---|
@@ -649,7 +1079,7 @@ inlay.config({
 | `menu_bar.colors.empty` | `'auto'` | The workspaces without windows |
 | `menu_bar.colors.accent` | `'auto'` | The focus marker while it shows the binding mode (`auto`: the one of `focused`) |
 
-**Borders: `borders`** (the colors and the glow come from the theme)
+##### Borders: `borders` (the colors and the glow come from the theme)
 
 | Key | Default | What it does |
 |---|---|---|
@@ -669,14 +1099,14 @@ inlay.config({
 | `borders.single_window.gap` | `2` | Points: `0` … `40`, never less than `width` |
 | `borders.single_window.fullscreen_width` | the one of `width` | The border of the window in fullscreen: `1` … `20` |
 
-**Programs: `exec`**
+##### Programs: `exec`
 
 | Key | Default | What it does |
 |---|---|---|
 | `exec.inherit_env_vars` | `true` | The programs that Inlay starts inherit its environment |
 | `exec.env_vars` | `PATH` with Homebrew | Variables set or replaced; `${NAME}` is the value of the variable. Also `inlay.env(name, value)` |
 
-**Key bindings**
+##### Key bindings
 
 | Key | Default | What it does |
 |---|---|---|
@@ -684,7 +1114,7 @@ inlay.config({
 | `key_mapping.key_notation_to_key_code` | `{}` | Names of your own for keys: `{ unicorn = 'q' }` |
 | `mode.<name>.binding` | the bindings of Inlay | Keys = commands per binding mode. Better with `inlay.bind(keys, commands, { mode = … })` |
 
-**Window rules: `on_window_detected`** (better with `inlay.window_rule(…)`)
+##### Window rules: `on_window_detected` (better with `inlay.window_rule(…)`)
 
 | Key | What it does |
 |---|---|
@@ -720,11 +1150,14 @@ inlay config --unlink                       # ~/.config/inlay is a folder of its
 - **`--unlink`** makes `~/.config/inlay` a folder of its own again, with a copy of the `.lua` files of the
   linked folder; the folder it pointed to isn't touched.
 
-**Problems are never silent.** If the config has errors or warnings, `inlay reload-config` prints them, a
+##### Problems are never silent
+
+If the config has errors or warnings, `inlay reload-config` prints them, a
 window lists the errors, and the menu of the menu bar item shows "Config contains errors…" or "Config contains
 warnings…". A key binding that macOS refuses to register (another app may own the same keys) is reported the
 same way, as a warning that names the binding. While *Secure Input* is active (a password field is focused),
-macOS delivers no key bindings to anybody: Inlay shows a shield in the corner of the screen. To check a file
+macOS delivers no key bindings to anybody: Inlay shows a small gray badge with a shield and a lock at the bottom
+right of the main display (see [Troubleshooting](#troubleshooting)). To check a file
 without loading it:
 
 ```sh
@@ -735,261 +1168,14 @@ The programs that Inlay launches receive the variables `INLAY_WINDOW_ID`, `INLAY
 `INLAY_FOCUSED_WORKSPACE` and `INLAY_PREV_WORKSPACE` (and also under the `AEROSPACE_*` name, so that scripts
 written for AeroSpace keep working).
 
-### Gaps
-
-The `gaps` table sets, in points, the gaps between windows (`inner.*`) and between the windows and the edges of
-the monitor (`outer.*`). A key that is omitted is 0. A value can also depend on the monitor
-(`outer.top = [{ monitor.main = 16 }, 24]`: see `inlay config --explain gaps`).
-
-```lua
-gaps = {
-  inner = {
-    horizontal = 8, -- between two windows that are side by side
-    vertical = 8, -- between two windows that are one above the other
-  },
-  outer = {
-    left = 8,
-    bottom = 8,
-    top = 8, -- under the menu bar
-    right = 8,
-  },
-},
-```
-
-![Illustration, animated: a screen with three tiled windows and borders of 4 points, drawn with four configs in turn. With all the gaps at 0 the borders of neighbors overlap and the screen cuts them; with 8 points, the values of the shipped config, the borders touch; with 16 points there is air between them; and with inner.horizontal = 48 and outer.top = 56 only the gap between the columns and the gap under the menu bar grow](docs/images/gaps.gif)
-
-The window borders are drawn in the gaps: see [Window borders](#window-borders) for how the two fit together.
-
-**A window alone in its workspace** doesn't take the outer gaps: it has a gap and a border of its own,
-`borders.single_window` (see [Window borders](#window-borders)). By default a thin border of 1 point and a gap of
-2 points, from the edges of the visible part of the screen; with `enabled = false`, the window fills the screen
-without a border. The outer gaps and the border of `borders` come back as soon as a second tiling window joins
-it, sliding like any other change of the layout. `fullscreen` looks the same. Floating windows don't count.
-(`gaps.smart`, of a previous version, is accepted with a warning and ignored.)
-
-### Tiling
-
-A new window **splits the focused window in two**, like the *dwindle* layout of Hyprland: if the focused one is
-wider than it is tall they end up side by side; otherwise, stacked. The new one goes to the right or below.
-When a window is closed, its neighbor gets the space back.
-
-![Illustration, animated: with new_window_placement = 'dwindle', five windows open one after another. The first one takes the whole workspace; the second one splits it side by side; the third one splits the second one, which is taller than wide, in two stacked halves; the fourth and the fifth keep splitting the focused window, in a spiral. Then they are closed one by one and every time the neighbor gets the space back](docs/images/tiling-dwindle.gif)
-
-```lua
-tiling = {
-  new_window_placement = 'dwindle', -- or 'after-focused': the behavior of AeroSpace
-  split_ratio = 0.5, -- 0.1 – 0.9: fraction kept by the window that is split
-  split_target = 'focused', -- or 'cursor': the new one splits the window under the cursor
-  startup_layout = 'grid', -- 'grid' | 'row' | 'dwindle': the windows that were already open
-  min_window_size = 100, -- 20 – 500 pt: how far `resize` and the mouse can shrink
-},
-```
-
-**How much each one gets** (`split_ratio`, only with `dwindle`): the fraction of its space that the window that
-is split keeps, from 0.1 to 0.9. With 0.5, two halves; with 0.6, it keeps 60% and the new window gets 40%.
-
-```lua
-tiling = {
-  split_ratio = 0.5,
-},
-```
-
-![Illustration, animated: three screens side by side with split_ratio = 0.3, 0.5 and 0.7. A second window opens in each one: the first window keeps 30%, 50% and 70% of the width, and the new window gets the rest](docs/images/tiling-split-ratio.gif)
-
-**Which window is split** (`split_target`, only with `dwindle`): with `'focused'` (the default), the focused
-one; if the focused one is not tiled in that workspace, the most recent tiled one. With `'cursor'`, the tiled
-window under the mouse cursor, as in Hyprland; if there is none (the cursor is in a gap, on another monitor or
-over a fullscreen window, or the target workspace is not visible), `'focused'` applies. Floating windows do
-not count: under a floating one, the tiled window behind it is considered.
-
-```lua
-tiling = {
-  split_target = 'focused', -- or 'cursor'
-},
-```
-
-![Illustration, animated: two screens with the same three windows, the focus on window 1 and the mouse cursor over window 3. A fourth window opens. With split_target = 'focused' it splits window 1 and appears below it; with split_target = 'cursor' it splits window 3 and appears to its right](docs/images/tiling-split-target.gif)
-
-**Minimum size** (`min_window_size`, 100 pt by default): the `resize` command and dragging an edge with the
-mouse stop shrinking a window when it reaches that width or height, and they do not shrink the neighbors below
-it either when the other one is the one growing (the neighbors that still have room give up the rest). With
-the mouse, the edge that was dragged beyond it goes back to the limit on release. Reaching the limit is not an
-error: `resize` exits with code 0 and no message, the same as before (it has no `--fail-if-noop`), because in
-a resize mode with the key held down the limit is reached continuously. It only limits resizing: if the
-windows of a workspace do not fit with that size (many windows on a small monitor, or a window split several
-times), the distribution gives them less, down to the safety floor of the layout (the inner gap plus 1 pt),
-and `resize` simply does not shrink them any further. `resize` always works in screen points.
-
-```lua
-tiling = {
-  min_window_size = 100, -- 20 ... 500 points
-},
-```
-
-![Illustration, animated: two windows side by side. 'resize width -50' is run again and again on the left one, whose width goes down from 616 points in steps of 50 until it reaches a dashed line marked 'min_window_size = 100', where it stays at 100 points however many more times the command runs](docs/images/tiling-min-window-size.gif)
-
-The windows that **are already open when Inlay starts** (or when it is resumed with `inlay enable on`) are not
-placed one by one. First the `on_window_detected` rules of the config run for each of them, exactly as for a
-new window, so every window goes to the workspace of its rule (or becomes floating, or whatever the rule
-says). Then the windows are distributed, workspace by workspace, according to `startup_layout`. With apps in
-your `workspaces`, the terminals end up in workspace 1, the editors in 2, the browsers in 3, and so on, each
-workspace with its own grid. The workspaces are arranged
-once the rules of every window are over, also when macOS reports another event in the middle of the startup. The rules run once per window: later refreshes do not evaluate them again, so a
-window that you move somewhere else stays there. On resume, they only run for the windows that appeared
-while Inlay was paused. To run them again for all the open windows, use
-`inlay run-callback on_window_detected --for-every-window` (`w` in the `service` mode of the built-in config).
-
-| `startup_layout` | Result |
-|---|---|
-| `'grid'` (the default) | Balanced grid: `ceil(√n)` columns and as many rows as needed, all rows with the same height. The last row shares its width among the windows it has: 5 windows are 3 on top and 2 below; 3 are 2 on top and 1 below |
-| `'row'` | A single row with all the windows at the same width |
-| `'dwindle'` | No distribution: each window enters as a new window, one after another (with `new_window_placement = 'dwindle'`, a spiral with the last ones very small) |
-
-```lua
-tiling = {
-  startup_layout = 'grid', -- 'grid' | 'row' | 'dwindle'
-},
-```
-
-![Illustration, animated: three screens with the same five overlapping windows, as they were before Inlay started, which are then arranged at once. With startup_layout = 'grid': three windows on top and two below. With 'row': a single row of five windows of the same width. With 'dwindle': a spiral, with the first window on the left half and the last two very small](docs/images/tiling-startup-layout.gif)
-
-It only affects that moment. The windows you open afterwards follow `new_window_placement`, and the grid is a
-normal tree: it can be moved, resized and rearranged with the usual commands. When resuming after a pause,
-only the workspaces in which some window appeared while Inlay was paused are rearranged; the others keep
-their arrangement.
-
-**To arrange a workspace again** at any moment, `inlay arrange-workspace dwindle|grid|row` rebuilds its tiling
-tree out of its tiling windows, in the order they have in the tree (`--workspace <name>` for another one than
-the focused one). With `dwindle` they come back one after another and each one splits the previous one, like
-new windows: two side by side on a wide screen, then the spiral, with `split_ratio`. `grid` and `row` are the
-ones of `startup_layout`. The floating windows stay where they are. The shipped config runs
-`arrange-workspace dwindle` with `cmd-alt-shift-d`: useful for a workspace that was left as a row, or with two
-windows one above the other.
-
-```lua
-mode = {
-  main = {
-    binding = {
-      ['cmd-alt-shift-d'] = 'arrange-workspace dwindle',
-    },
-  },
-},
-```
-
-A window that leaves the tiling because macOS **minimizes** it, puts it in **native fullscreen** or **hides
-its app** remembers its place (container, position, size and the neighbor that kept its space) and gets it
-back when it returns:
-
-- If its container still exists, it goes back to its position and the neighbor gives the space back.
-- If the container is gone (it had only two windows and was flattened), the neighbor is split again the same way as before.
-- If neither the container nor the neighbor is left, it enters as a new window.
-
-![Illustration, animated: three tiled windows, with a small browser window at the bottom right. The browser is minimized to the Dock and the window above it, the editor, takes its space; when the browser is restored it gets its place and its size back, and the editor gives the space back](docs/images/tiling-minimize.gif)
-
-A **minimized** window also remembers its workspace (a minimized window does not belong to any). If it is
-restored while you are in another workspace, it goes back to its own and to its place, and **the focus follows
-it**: Inlay switches to that workspace. If the place is no longer recoverable, it enters its workspace as a new
-window. Only if its workspace no longer exists (it was not persistent and was left without windows) does it
-enter as a new window in the focused workspace.
-
-Inlay **has no *accordion* layout**. Its forms, which come from AeroSpace, are accepted with a warning (not
-with an error) and are treated as `tiles`:
-
-| In the config | In Inlay |
-|---|---|
-| `default_root_container_layout = 'accordion'` | `'tiles'` is used |
-| `accordionPadding = 30` | Ignored |
-| `layout accordion`, `layout h_accordion`, `layout v_accordion` | `layout tiles`, `layout h_tiles`, `layout v_tiles` |
-| `layout tiles accordion` (toggle) | `layout tiles` |
-
-The warnings show up in `inlay reload-config` and in the menu of the menu bar item ("Config contains warnings...").
-
-### Moving the focus and the windows: `focus`, `swap` and `move`
-
-**`focus left|down|up|right` (`cmd-alt` + arrow) goes to the window next to the focused one on the screen.**
-AeroSpace follows the tree instead: it goes up to the closest container with something in that direction and then
-down to the window of it that was focused last, which may be nowhere near. With *dwindle*, two columns whose
-bottom halves are split in two, `focus left` from the top right window could land on the bottom left ones.
-In Inlay it goes to the window that faces it on that side; toward a side with two windows (the two halves below),
-to the one that was focused more recently, so that going back and forth returns to the same window.
-
-The shipped config has two ways of moving the focused window with the arrows:
-
-- **`cmd-alt-ctrl` + arrow: `swap`**. The window trades places with its neighbor and the layout keeps its
-  shape: in a left column with two windows and a right one, the bottom left window moved to the right takes the
-  place of the right one, and the right one goes to the bottom left. Toward a side with two windows, it swaps
-  with the one that was focused more recently. At the edge of the workspace nothing happens.
-- **`cmd-alt-shift` + arrow: `move`**, the one of AeroSpace. The window leaves its column or row and the layout
-  changes its shape (the bottom left window moved to the right becomes a third column).
-
-### Animations
-
-The tiling windows **slide to their place**, in 160 ms (200 ms to open, 220 ms for fullscreen and 140 ms to switch workspaces in
-the shipped config, with the `quint` and `expo` curves), when a window opens (it grows from the center of its
-tile, from 87% of its size, while its neighbor makes room for it, like the *popin* of Hyprland) or closes, when a window is moved with `swap` or `move`,
-and when the `fullscreen` command (`cmd-alt-shift-enter`) makes a window grow from its tile to the whole screen, or
-shrink back to its tile. The native fullscreen of macOS has an animation of its own.
-The borders go with them. Switching workspaces has its own slide (below). Nothing else is animated: resizing, `balance-sizes`, the
-startup and the mouse stay instant. With *Reduce motion* (System Settings → Accessibility → Display) nothing is
-animated.
-
-**Switching workspaces** slides the windows too, in the same duration: the windows of the workspace you leave
-go out by one side of the screen and the ones of the workspace you go to come in by the other. Toward a later
-workspace (in the order of the menu bar item) they move to the left, toward an earlier one to the right. Only
-the tiling windows slide: the floating ones appear and disappear as before.
-
-The windows never cross another screen. `workspace_switch` picks the direction, and each screen that switches
-workspace applies it as far as the screens around it allow:
-
-| `workspace_switch` | No screen around | A screen on one side | Screens on both sides | A screen below |
-|---|---|---|---|---|
-| `'horizontal'` (default) | Side to side | In and out by the free side | No slide | Side to side |
-| `'vertical'` | Through the bottom | Through the bottom | Through the bottom | No slide |
-| `'auto'` | Side to side | Through the bottom | Through the bottom | Side to side |
-
-Through the bottom means out downwards and in from below: macOS doesn't let a window above the menu bar, so the
-top of a screen can't be used. `'off'` turns the slide off and keeps the other animations.
-
-```lua
-animations = {
-  enabled = true,
-  duration = 180, -- 0 ... 500 milliseconds. 0 = no animation
-  workspace_switch = 'horizontal', -- 'horizontal' | 'vertical' | 'auto' | 'off'
-},
-```
-
-macOS only lets Inlay move the windows of other apps through the Accessibility API, one frame at a time, and
-it doesn't let it change their opacity or scale without disabling SIP: the animation moves and resizes the
-windows, nothing more. A window that is slow to resize (some browsers, Electron apps) skips frames, but it
-always ends in its exact place.
-
-**Curves**: how the movement is spread over the duration, a cubic Bézier curve like the `bezier` of Hyprland. The
-presets are `quint` (the default: easeOutQuint, the curve of the windows in Hyprland and Omarchy), `expo`
-(easeOutExpo), `quick` (the one of Hyprland), `ease-out` (the curve of before), `linear`, `ease`, `ease-in-out`, `snappy` and
-`overshot` (the window goes a bit past its frame and comes back); `animations.curves` adds your own. Each kind
-of animation can have its own curve and duration: `open` (a new window), `move` (the others make room or take the
-space, `swap`, `move`), `fullscreen` and `workspace`.
-
-```lua
-animations = {
-  curve = 'ease-out',
-  open = { curve = 'overshot', duration = 220 },
-  workspace = { curve = 'snappy', duration = 160 },
-
-  curves = {
-    bounce = { 0.34, 1.56, 0.64, 1 }, -- x1, y1, x2, y2. x1 and x2 in 0 ... 1
-  },
-},
-```
-
-A curve that overshoots also resizes the window past its tile for a moment: some apps are slow to redraw that.
-
 ## Menu bar
 
 The menu bar item shows **all the workspaces** and marks the focused one (it does not distinguish monitors). It
 is configured in the `menu_bar` table of the config; `inlay config --explain menu_bar` documents it.
 
 <p align="center"><img src="docs/images/menu-bar-states.png" alt="Real render of the menu bar item, enlarged, with callouts: workspace 2, the focused one, has a solid background; the workspaces with windows have a faint background; the empty workspace 6 is dimmed and has no background. On the right, four more states: the focused chip with its top right corner cut off when a fullscreen window covers another one, a triangle in place of the square for the same in the 'hypr' theme, a pause sign when Inlay is paused, and a warning triangle when the Accessibility permission is not granted yet" width="880"></p>
+
+The *Default* column is the value in use with the built-in config and its `material` theme (what you get without writing the key).
 
 | Key | Values | Default |
 |---|---|---|
@@ -998,10 +1184,12 @@ is configured in the `menu_bar` table of the config; `inlay config --explain men
 | `dim_empty_workspaces` | `true`, `false` | `true` |
 | `show_mode` | `true`, `false` | `true` |
 | `per_monitor` | `true`, `false` | `false` |
-| `system_colors` | `true`, `false` | `false` |
-| `menu_bar.colors` `accent`, `focused`, `occupied`, `empty` | color or `'auto'` | `'auto'` |
+| `system_colors` | `true`, `false` | `true` (the theme) |
+| `menu_bar.colors` `focused`, `occupied`, `empty`, `accent` | color or `'auto'` | `'#B59DF7'`, `'#CAC4D0'`, `'#938F99'`, `'#EFB8C8'` (the theme; they apply with `system_colors = false`) |
 
-**`theme`**: the shape of the item.
+#### `theme`
+
+The shape of the item.
 
 ```lua
 menu_bar = {
@@ -1009,7 +1197,9 @@ menu_bar = {
 },
 ```
 
-**Pick a theme** from this gallery: each one as Inlay draws it, on a dark and on a light menu bar, with
+#### Pick a theme
+
+Choose from this gallery: each one as Inlay draws it, on a dark and on a light menu bar, with
 workspace 2 focused and 6 empty. Copy its line into `menu_bar`.
 
 <table>
@@ -1023,12 +1213,16 @@ workspace 2 focused and 6 empty. Copy its line into `menu_bar`.
 When the focus moves, the marker slides from the workspace it leaves to the new one (not in `minimal`). The
 pill of **`dots`** stretches on its way, like the page indicator of iOS. With "Reduce motion" nothing slides.
 
-**`hypr`** is the workspace indicator of the [Monitor Workspaces](https://github.com/vadim-su/omarchy-monitor-workspaces)
+#### `hypr`
+
+It is the workspace indicator of the [Monitor Workspaces](https://github.com/vadim-su/omarchy-monitor-workspaces)
 plugin of the Omarchy bar: the names in slots of the same width, and a square in place of the focused one. It
 is made for `per_monitor`: a frame goes around the name of the workspace that another monitor shows, and a bolder
 line divides the monitors.
 
-**`per_monitor`** groups the workspaces by the monitor they are on, from left to right, with a line between
+#### `per_monitor`
+
+It groups the workspaces by the monitor they are on, from left to right, with a line between
 the monitors, and draws a hollow marker on the workspace that another monitor shows. With a single monitor it
 changes nothing. Every theme supports it, and it is off by default.
 
@@ -1044,7 +1238,9 @@ The item shows no app icons. `theme = 'chips-icons'` and the `show_app_icons` ke
 still accepted so that a config that has them loads: they give a warning, the theme is treated as `'chips'`
 and the key is ignored.
 
-**`system_colors`**: draws the item like the other icons of the menu bar, whatever theme is in use and
+#### `system_colors`
+
+Draws the item like the other icons of the menu bar, whatever theme is in use and
 whatever `menu_bar.colors` says: in the color of the menu bar text, as an image that macOS colors itself. The
 colors of `menu_bar.colors` stay in the file, and apply again with `false`.
 
@@ -1054,10 +1250,14 @@ menu_bar = {
 },
 ```
 
-**Colors**: they come from a theme (see [Themes](#themes)), and each one can be set on its own: the ones of the
+#### Colors
+
+They come from a theme (see [Themes](#themes)), and each one can be set on its own: the ones of the
 item in `menu_bar.colors` (below) and the ones of the borders in `borders`. What you set wins over the theme.
 
-**`dim_empty_workspaces`, `show_mode`**: what the item shows besides the names. With
+#### `dim_empty_workspaces`, `show_mode`
+
+What the item shows besides the names. With
 `enabled = false` there is no item at all, and Inlay keeps working with the key bindings and the CLI; opening
 Inlay again from Applications opens the config in an editor.
 
@@ -1084,7 +1284,9 @@ to hold the initial.
 
 <p align="center"><img src="docs/images/menu-bar-options.png" alt="Real render of the options of the menu bar item. dim_empty_workspaces: with true the empty workspace 6 is fainter, with false it only lacks the background. show_mode: the plain item with false or in the main mode; with true, in the resize mode, an R in the chip of the focused workspace in 'chips' and in 'minimal', and in a larger square in 'hypr', the item as wide as before; and the same with a fullscreen window, the chip of the R unchanged" width="880"></p>
 
-**`menu_bar.colors`**: a color is `'#RRGGBB'`, `'#RRGGBBAA'` or `'system-accent'`. `'auto'` is the color of
+#### `menu_bar.colors`
+
+A color is `'#RRGGBB'`, `'#RRGGBBAA'` or `'system-accent'`. `'auto'` is the color of
 the menu bar text (white on a dark bar, black on a light one). With everything set to `'auto'`, the
 item is a template image identical to the one of Aeromenu, also while it shows a binding mode; a fixed color
 does not adapt to the bar. `accent` is the color of the marker while it shows the binding mode: `'auto'` is
@@ -1101,9 +1303,9 @@ menu_bar = {
 },
 ```
 
-<p align="center"><img src="docs/images/menu-bar-colors.png" alt="Real render of the colors of the menu bar item, with three configs and their Lua, each on a dark and on a light bar. The defaults: white or black chips that follow the bar, the R of the resize mode cut out of the focused one. accent = 'system-accent': that chip in the accent color of the system, with a white R. Custom colors (accent '#E06C75', focused '#D19A66', occupied '#ABB2BF', empty '#6B7280'): the same colors on both bars, also shown in the 'hypr' theme. And focused = 'system-accent': the focused workspace in the accent color" width="880"></p>
+<p align="center"><img src="docs/images/menu-bar-colors.png" alt="Real render of the colors of the menu bar item, with three configs and their Lua, each on a dark and on a light bar. The defaults of the code, with `system_colors = false` and no theme: white or black chips that follow the bar, the R of the resize mode cut out of the focused one. accent = 'system-accent': that chip in the accent color of the system, with a white R. Custom colors (accent '#E06C75', focused '#D19A66', occupied '#ABB2BF', empty '#6B7280'): the same colors on both bars, also shown in the 'hypr' theme. And focused = 'system-accent': the focused workspace in the accent color" width="880"></p>
 
-**The item and its menu**
+#### The item and its menu
 
 <p align="center"><img src="docs/images/menu.png" alt="Real render of the menu that a click on the item opens, from top to bottom: 'Workspace 2 · Zed' and 'Config reloaded 3 seconds ago'; Window, with Tiling (selected, in the accent color), Floating and Fullscreen; Arrange Workspace, with Dwindle, Grid and Row; and a row of buttons: Reload Config, Open inlay.lua, Pause and Quit" width="720"></p>
 
@@ -1121,17 +1323,17 @@ menu_bar = {
   when it isn't `main`, and when the config was reloaded last. When the last load had errors or warnings, a box
   says so (a click shows them all) with the first ones. Then **Window**: *Tiling*, *Floating* and *Fullscreen*,
   drawn, the one in use selected (disabled without a focused window). They run the commands of the key bindings
-  (`fullscreen` toggles, like `cmd-alt-shift-enter`) once the menu is closed; *Fullscreen* tiles a floating window
+  (`fullscreen` toggles, like `cmd-alt-enter`) once the menu is closed; *Fullscreen* tiles a floating window
   first, so that it looks like with the key binding: like a window alone in its workspace
   (`borders.single_window`). Then **Arrange Workspace**: *Dwindle*, *Grid* and *Row* run `arrange-workspace` on
   the focused workspace. Last, a row of buttons with a tooltip each: *Reload Config* (⌘R), *Open inlay.lua…*,
   *Pause Inlay* (⌘E) and *Quit Inlay* (⌘Q). Paused, the title says so and the layouts are
-  disabled; without the Accessibility permission the menu only has the button that asks for it, and *Quit*. Switching workspaces, moving a window, balancing the sizes (`cmd-alt-shift-b`) and
+  disabled; without the Accessibility permission the menu only has the button that asks for it, and *Quit*. Switching workspaces, moving a window, balancing the sizes (`cmd-alt-e`) and
   the binding modes are done with the key bindings. **The menu does not show the key bindings of your config**:
   its own shortcuts only exist while it is open.
 - The built-in config defines **7 persistent workspaces** (1–7, see `workspaces` in
   [Configuration](#configuration)), which are the ones the item always shows. In yours, leaving one without
-  apps (like 7) keeps a free workspace, on the main display (`cmd-alt-ctrl-o`, and `cmd-alt-shift-o` to move a window there). Any
+  apps (like 7) keeps a free workspace, on the main display (`cmd-alt-7`, and `cmd-alt-shift-7` to move a window there). Any
   other workspace exists (and appears in the item) while it has windows or is the visible one.
 - **There is no Settings window**: every key is in the file (*Open inlay.lua…* opens it), and Inlay reloads it
   when it is saved. Opening Inlay again from Applications opens it too, which is the way back to it when the
@@ -1143,7 +1345,7 @@ A theme is the look of the window borders and of the menu bar item: their colors
 of the borders and whether the item takes the colors of the system. One line of the config picks it:
 
 ```lua
-theme = 'tokyo-night',
+inlay.theme('tokyo-night')
 ```
 
 Inlay ships with eight. `material` is the theme of a config without the key: Material You, with the menu bar
@@ -1165,20 +1367,26 @@ In the menu bar, the seven color the focused workspace (with the active color, a
 binding mode is shown on it). The other workspaces stay `'auto'`: macOS turns the text of the menu bar light or
 dark to match the wallpaper, and `'auto'` follows it.
 
-**The wallpaper is not part of a theme.** Pick it in System Settings as always: Inlay never reads it nor
+#### The wallpaper is not part of a theme
+
+Pick it in System Settings as always: Inlay never reads it nor
 changes it, so changing it, a second display or a dynamic wallpaper have nothing to do with the theme.
 
-**Keep the look in themes.** The values of the theme go under the tables `borders` and `menu_bar` of the config:
+#### Keep the look in themes
+
+The values of the theme go under the tables `borders` and `menu_bar` of the config:
 a value that the config sets replaces the one of the theme, and one that neither sets keeps its default. The
 built-in config sets none of them, so the theme is all there is; set one in the config only to override it.
-`theme = {}` is no theme at all: the defaults of every key.
+`inlay.theme({})` is no theme at all: the defaults of every key.
 
 ```lua
-theme = 'nord',
-borders = { active_color = '#ECEFF4' }, -- the rest of the colors, from Nord
+inlay.theme('nord')
+inlay.config({ borders = { active_color = '#ECEFF4' } }) -- the rest of the colors, from Nord
 ```
 
-**A theme of your own** is a file `themes/<name>.lua` next to `inlay.lua`, with the shape of the config and
+#### A theme of your own
+
+It is a file `themes/<name>.lua` next to `inlay.lua`, with the shape of the config and
 the look only: `borders` (`active_color`, `inactive_color`, `floating_color`, `fullscreen_color`, `mode_colors`,
 `glow`, `glow_radius`) and `menu_bar` (`system_colors`, `colors`). It can start from another theme with `extends`, and it takes the place of a theme of Inlay
 with the same name. Saving it reloads the config, like any file of the config.
@@ -1193,22 +1401,24 @@ return {
 ```
 
 ```lua
-theme = 'mio',
+inlay.theme('mio')
 -- or the same table, written in the config:
-theme = { extends = 'nord', borders = { active_color = '#E06C75' } },
+inlay.theme({ extends = 'nord', borders = { active_color = '#E06C75' } })
 ```
 
 What a theme doesn't set keeps its default (not the one of `material`): a theme with only `active_color` leaves
 the inactive borders gray. A key that isn't one of those is an error, and the rest of the theme still applies.
 
-**A theme for each appearance** of macOS: Inlay switches between them when macOS goes light or dark, without
+#### A theme for each appearance of macOS
+
+Inlay switches between them when macOS goes light or dark, without
 reloading the config.
 
 ```lua
-theme = { dark = 'tokyo-night', light = 'rose-pine' },
+inlay.theme({ dark = 'tokyo-night', light = 'rose-pine' })
 ```
 
-A name that isn't a theme (`theme = 'nordd'`) is a warning in the menu, with the list of themes, and the colors
+A name that isn't a theme (`inlay.theme('nordd')`) is a warning in the menu, with the list of themes, and the colors
 are the defaults. The themes of Inlay are in [`themes/`](./themes), and `inlay config --explain theme` sums
 all of this up.
 
@@ -1220,30 +1430,33 @@ color comes from the state the manager already knows, with no focus heuristics. 
 
 <p align="center"><img src="docs/images/borders-states.png" alt="Real render of the window borders in six cases, around the windows of a sample desktop. The focused window with an orange border (active_color) and the others with a gray one (inactive_color); a focused floating window with a purple border (floating_color); the focused window with a green border in the resize mode, from borders.mode_colors; only the focused window with a border, with inactive_color = '#00000000'; a focused dialog without a border, and no window with the active color; and a fullscreen window with its border, drawn just inside of the screen" width="880"></p>
 
+The *Default* column is the value in use with the built-in config and its `material` theme (what you get without writing the key); `inlay config --explain borders` also gives the fallback in the code, which differs for the colors.
+
 | Key | Values | Default |
 |---|---|---|
 | `enabled` | `true`, `false` | `true` |
-| `width` | 1 … 20 (points) | `4` |
+| `width` | 1 … 20 (points) | `2` |
 | `corner_radius` | 0 … 40 (points) | `16` |
-| `square_corners` | `true`, `false` | `true` |
-| `active_color` | color | `'system-accent'` |
-| `inactive_color` | color | `'#8E8E9373'` |
-| `floating_color` | color | `'#BF5AF2'` |
+| `square_corners` | `true`, `false` | `false` |
+| `active_color` | color | `'#B59DF7'` (the theme) |
+| `inactive_color` | color | `'#999D9F'` (the theme) |
+| `floating_color` | color | `'#EFB8C8'` (the theme) |
 | `fullscreen_color` | color | the color without fullscreen |
 | `glow` | `true`, `false` | `false` |
 | `glow_radius` | 1 … 40 (points) | `12` |
 | `borders.single_window` `enabled` | `true`, `false` | `true` |
-| `borders.single_window` `width` | 1 … 20 (points) | `1` |
-| `borders.single_window` `gap` | 0 … 40 (points), never less than its `width` | `4` |
+| `borders.single_window` `width` | 1 … 20 (points) | `2` |
+| `borders.single_window` `gap` | 0 … 40 (points), never less than its `width` | `2` |
 | `borders.single_window` `fullscreen_width` | 1 … 20 (points): the border of the window in fullscreen | its `width` |
 | `borders.mode_colors` `<mode>` | color | empty table |
 
-**The colors.** The image above shows them all.
+**The colors.** The image above shows them all, with sample colors, not the ones of the shipped `material` theme (the *Default* column).
 
 ```lua
 borders = {
+  -- sample colors, not the ones of the theme
   enabled = true,
-  active_color = 'system-accent', -- the focused window, if it is tiled
+  active_color = 'system-accent', -- the focused window, if it is tiled ('system-accent': the accent color of macOS; the theme sets its own)
   inactive_color = '#8E8E9373', -- the windows that are not focused. '#00000000': no border
   floating_color = '#BF5AF2', -- the focused window, if it is floating
   fullscreen_color = '#FF9E64', -- the focused window in fullscreen. Without it: the color it would have
@@ -1255,17 +1468,23 @@ borders = {
 },
 ```
 
-**`width`**: the thickness, outside of the window.
+#### `width`
+
+The thickness, outside of the window.
 
 ```lua
 borders = {
-  width = 4, -- 1 ... 20 points
+  width = 2, -- 1 ... 20 points
 },
 ```
 
-<p align="center"><img src="docs/images/borders-width.png" alt="Real render, detail of the gap between two windows with width = 2, width = 4 (the default) and width = 8: the border of the focused window, orange, and the one of its neighbor, gray, get thicker and take more of the gap" width="880"></p>
+<p align="center"><img src="docs/images/borders-width.png" alt="Real render, detail of the gap between two windows with width = 2, 4 and 8: the border of the focused window, orange, and the one of its neighbor, gray, get thicker and take more of the gap" width="880"></p>
 
-**`corner_radius`**: tuned by eye, because macOS does not let Inlay read the radius of the windows of other apps.
+The picture marks 4 as the default: that is the default of the code. The shipped config uses 2.
+
+#### `corner_radius`
+
+Tuned by eye, because macOS does not let Inlay read the radius of the windows of other apps.
 
 ```lua
 borders = {
@@ -1275,7 +1494,9 @@ borders = {
 
 <p align="center"><img src="docs/images/borders-corner-radius.png" alt="Real render, detail of the corner of two neighboring windows with corner_radius = 0 (square corners), 8, 16 (the default) and 24" width="880"></p>
 
-**`square_corners`**: the windows of macOS have rounded corners, and Inlay can't change them (that would need
+#### `square_corners`
+
+The windows of macOS have rounded corners, and Inlay can't change them (that would need
 System Integrity Protection disabled). What it can do is fill them: the outer edge of the border is square, and
 its inner edge follows the corners of the window, so the corners that the window leaves empty take the color of
 the border and the window looks square. It applies to every window with a border: focused, not focused and
@@ -1283,7 +1504,7 @@ floating.
 
 ```lua
 borders = {
-  square_corners = true, -- false: the border follows the rounded corners of the windows
+  square_corners = false, -- true: fills the rounded corners of the windows, so that they look square
   corner_radius = 16, -- the radius of the windows, or a bit more
 },
 ```
@@ -1293,7 +1514,9 @@ window shows in its corners. A border with a translucent color, like the default
 corners with that same translucent color, and a window without a border keeps its round corners. The shadow of
 the window, which macOS draws, stays round.
 
-**`glow` and `glow_radius`**: a halo around the focused window.
+#### `glow` and `glow_radius`
+
+A halo around the focused window.
 
 ```lua
 borders = {
@@ -1304,7 +1527,9 @@ borders = {
 
 <p align="center"><img src="docs/images/borders-glow.png" alt="Real render, detail of the border of the focused window with glow = false, and with glow = true and glow_radius = 6, 12 (the default) and 24: an orange halo outside of the border that reaches farther as the radius grows, over the gap and the edge of the neighboring window" width="880"></p>
 
-**`borders.single_window`**: the tiling window alone in its workspace, and the window in fullscreen (the
+#### `borders.single_window`
+
+The tiling window alone in its workspace, and the window in fullscreen (the
 `fullscreen` command, also with other windows behind it), look the same: a border of their own, in the colors of
 the other borders (active, inactive, floating, the binding mode), and a gap around the window, from the edges of
 the visible part of the screen. The gap is never narrower than the border, so that the edge of the screen doesn't
@@ -1318,14 +1543,16 @@ with a warning and ignored.)
 borders = {
   single_window = {
     enabled = true,
-    width = 1, -- 1 ... 20 points
+    width = 2, -- 1 ... 20 points
     gap = 2, -- 0 ... 40 points, never less than 'width'
     fullscreen_width = 4, -- 1 ... 20 points: the border in fullscreen. Without it, 'width'
   },
 },
 ```
 
-**Borders and gaps**: the border takes a part of the [gap](#gaps).
+#### Borders and gaps
+
+The border takes a part of the [gap](#gaps).
 
 ```lua
 gaps = {
@@ -1338,7 +1565,9 @@ borders = {
 },
 ```
 
-<p align="center"><img src="docs/images/borders-gaps.png" alt="Real render, detail of the gap between two windows: with gaps of 8 and width = 4, the values of the shipped config, the two borders touch; with gaps of 8 and width = 2 there are 4 points of air between them; with gaps of 14 and width = 4, 6 points" width="880"></p>
+<p align="center"><img src="docs/images/borders-gaps.png" alt="Real render, detail of the gap between two windows: with gaps of 8 and width = 4, the two borders touch; with gaps of 8 and width = 2 there are 4 points of air between them; with gaps of 14 and width = 4, 6 points" width="880"></p>
+
+The shipped config has gaps of 8 and `width = 2`, the second case.
 
 The details:
 
@@ -1360,8 +1589,8 @@ The details:
   active one.
 - The border goes **outside** the window frame, in the gap between windows: it does not cover content and does
   not receive clicks. The `gaps` should be at least twice the `width`; with smaller gaps the borders of two
-  neighboring windows touch or overlap. The shipped config has gaps of 8 and the default border of 4, so
-  neighboring borders touch: lower `width` to 2 or 3, or raise the gaps, to leave air between them.
+  neighboring windows touch or overlap. The shipped config has gaps of 8 and a border of 2, which leaves 4 points of air
+  between neighboring borders: with a `width` of 4 they touch, and with more they overlap; raise the gaps to leave air.
 - **Glow** (`glow = true`): a glow in the color of the border around the **focused** window (with whatever
   color applies to it: active, floating or mode), which fades outwards over about `glow_radius` points.
   Unfocused windows never have it. It is exterior: it is not drawn under the border or over the window, but it
@@ -1379,7 +1608,106 @@ Each border is a window of Inlay's own, transparent, placed right above its wind
 a floating window of another app covers the borders of the windows behind it. All with public AppKit API;
 there is no JankyBorders code and SkyLight is not used.
 
+## The CLI
+
+The commands are the ones of AeroSpace with the differences described in [Tiling](#tiling): its
+[list of commands](https://nikitabobko.github.io/AeroSpace/commands) applies, replacing `aerospace` with
+`inlay`. The config is Inlay's own: every key is in [`docs/config-reference.lua`](./docs/config-reference.lua)
+(`inlay config --explain`), and `inlay config --show` prints the one in use.
+There is a copy of that documentation in [`docs/upstream-aerospace`](./docs/upstream-aerospace).
+
+#### The CLI in a terminal
+
+`inlay` alone says whether Inlay is running, the binding mode, the focused workspace,
+where the config is (and whether it has errors), and the commands used most. `inlay --help` groups the commands by
+what they are for, with examples first; `inlay --help --all` adds what each one does. In a terminal the
+`list-windows`, `list-workspaces`, `list-monitors` and `list-apps` commands print a table (no borders, the focused
+one marked with `●`, the columns that don't fit dropped or cut instead of wrapped), `config --show`, `--file` and
+`--explain` print the Lua highlighted, and the errors start with `error:` and end with a `hint:`, with the line of
+Lua that fails and the command a typo was meant to be. The colors are One Dark when the terminal has truecolor
+(`COLORTERM=truecolor`), and the 16 colors of its theme otherwise.
+
+#### Piped, nothing changes
+
+The output of every command is the plain text it always was, so `--format`, scripts
+and the bindings read the same. `--json`, `--format` and `--count` always print what they ask for, also in a
+terminal. `NO_COLOR` or `TERM=dumb` turn the colors off; `INLAY_COLOR=always|never` forces them on or off.
+`inlay --version` prints `inlay <version> <hash>` on its first line, and the version of the running Inlay.app on
+the second.
+
 ## Troubleshooting
+
+#### Windows don't tile
+
+Check, in this order:
+
+- The menu bar item shows a warning triangle: Inlay has no Accessibility permission (see [Before opening Inlay](#before-opening-inlay)).
+- Inlay is paused: the title of the menu says so. Toggle it in the menu (*Pause Inlay*), or run `inlay enable on`.
+- The window floats on purpose: the windows of an app without a workspace, dialogs, popups and the quick apps of
+  macOS float. `cmd-alt-shift-f` tiles the focused one; to tile an app always, give it a workspace (see
+  [First steps](#first-steps)) or a rule (see [Configuration](#configuration)).
+- The config has an error: a window shows it when the config loads, and the menu has a box that says so.
+
+#### A shortcut does nothing
+
+- Another app took the keys. When the config loads, Inlay asks macOS to register every binding; the ones that macOS
+  refuses are listed as warnings ("macOS refused to register this key binding, so it doesn't work. Another app may
+  have taken the same keys") in the window of the reload and in the menu. Pick other keys (see
+  [Change or remove a shortcut](#change-or-remove-a-shortcut)).
+- **Secure Input** is on: a macOS feature that password fields and some apps turn on, and that stops other apps
+  from reading the keyboard. Inlay shows a small gray badge with a shield and a lock, 20 points from the bottom right corner of the main
+  display, while it is on (and Inlay is enabled); a click on it opens a message that explains it, and another one shrinks it. Leave the field, or turn off that app's option.
+- The shortcut belongs to a mode: `r`, `f`, `w` and the plain arrows only work in the `service` or `resize` mode (see
+  [Keyboard shortcuts](#keyboard-shortcuts)). `inlay` alone prints the mode in use.
+
+#### `Can't connect to Inlay server`
+
+In the CLI: Inlay is not running, or it is waiting for the Accessibility
+permission: the server only opens its socket once it has it. Open it (`open -a Inlay`) and allow it.
+
+#### The menu bar item is missing
+
+It may be off (`menu_bar = { enabled = false }`: opening Inlay again from
+Applications opens the config in an editor), or Inlay may not be running (`inlay` alone says so). The item is shown
+anyway while the Accessibility permission is missing. If it is on and Inlay runs, the menu bar may have no room
+for it (a crowded bar, or the notch): close an item of another app.
+
+#### Accessibility keeps asking
+
+The permission belongs to the signature of the app. If Inlay appears enabled in
+the list but keeps asking, remove it with the "−" button and open Inlay again (see [Signing](#signing)).
+
+#### `inlay: command not found`
+
+The CLI is a link: Homebrew puts it in its own `bin` folder (`/opt/homebrew/bin`),
+and `install.sh` in `~/.local/bin`, `/opt/homebrew/bin` or `/usr/local/bin` (`INLAY_BIN_DIR=…` picks another one).
+That folder has to be in your `PATH`: for `~/.local/bin`, `export PATH="$HOME/.local/bin:$PATH"` in your
+`~/.zshrc`. The CLI is also in `/Applications/Inlay.app/Contents/Resources/bin/inlay`.
+
+#### The config is broken
+
+- *When reloading* (a save, or `inlay reload-config`): if the Lua doesn't run (a syntax error, a call of `inlay`
+  with a wrong argument…), the new config is **not applied**: the previous one stays in use, and a window shows
+  the error with its file and line. Fixing the file and saving loads it. The other errors (an unknown key, a value
+  of the wrong type) are shown in the same window.
+- *At startup*, Inlay loads its built-in config first, and yours over it. With a Lua error in yours, Inlay runs
+  with the **built-in config alone** (its shortcuts, 7 workspaces without apps) and the window shows the error;
+  the file is watched, so fixing it loads it.
+- *To go back to the shipped config* without the repo: there is no command that resets it. Move your file away
+  and open Inlay again: with no config of yours, it creates a short `~/.config/inlay/inlay.lua` when it starts, as
+  in a new install.
+
+  ```sh
+  mv ~/.config/inlay/inlay.lua ~/.config/inlay/inlay.lua.mine
+  # quit Inlay (menu: Quit Inlay), then:
+  open -a Inlay
+  ```
+
+  Or copy it by hand: `cp /Applications/Inlay.app/Contents/Resources/inlay.lua ~/.config/inlay/inlay.lua`. If
+  `~/.config/inlay` is a link to a folder of yours, Inlay never writes there: copy the file into that folder.
+  `inlay config --file builtin-config` prints the built-in config, to read it.
+
+#### High CPU
 
 Inlay only works when something happens (a window appears, the focus changes, a key binding runs): at rest it
 uses about 0 % of the CPU. If it keeps using CPU with nothing going on, two commands tell what it is busy with:
@@ -1467,13 +1795,164 @@ It touches nothing of AeroSpace, AeroMenu or `borders`: to go back to them, open
 The Accessibility entry is only removed when it is checked (`tccutil reset Accessibility
 com.dehv.inlay`). The signing identity is never removed: delete it in *Keychain Access* if you want.
 
+## Upgrading from an older version
+
+Your config is outside of the app: an upgrade never touches it. What changes from one version to another, newest
+first. An `inlay.lua` that you never edited is replaced on its own by the one of the new version (and kept as a
+backup) when it is the default config of a previous version.
+
+### From 0.7.0 to 0.7.1
+
+The shortcuts changed: no key needs `ctrl` anymore, the workspaces are on the numbers and the actions on a letter.
+The ones that changed:
+
+| Before (0.7.0) | Now (0.7.1) |
+|---|---|
+| `cmd-alt-ctrl-h j k l u i o`: go to workspace 1 … 7 | `cmd-alt-1` … `cmd-alt-7` |
+| `cmd-alt-shift-h j k l u i o`: move the window to it | `cmd-alt-shift-1` … `cmd-alt-shift-7` |
+| `cmd-alt-shift-b`: balance | `cmd-alt-e` (new: `cmd-alt-g`, grid; `cmd-alt-shift-w`, row) |
+| `cmd-alt-shift-enter`: fullscreen | `cmd-alt-enter` |
+| `cmd-alt-ctrl-` arrow: swap | `cmd-alt-shift-s`, then an arrow |
+| `cmd-alt-ctrl-` arrow in service mode: join | `shift-` arrow in service mode |
+| `cmd-alt-ctrl-up` / `down` in resize mode | `↑` or `=` / `↓` or `-` |
+
+Without change: `cmd-alt` + arrow (focus), `cmd-alt-shift` + arrow (move), `cmd-alt-shift-d`, `cmd-alt-shift-f`,
+`cmd-alt-shift-s` and `cmd-alt-shift-r`, and the keys of the modes (`esc`, `r`, `f`, `w`).
+
+#### If you have your own workspaces
+
+A config of yours with `inlay.workspace` (or `workspaces`) and no
+`workspace_keys` now gets `cmd-alt-<key>` to go to a workspace, instead of `cmd-alt-ctrl-<key>`. Letter keys can
+take over shortcuts of macOS and of apps: `key = 'h'` is `cmd-alt-h`, **Hide Others**. To keep the old ones:
+
+```lua
+inlay.config({ workspace_keys = { focus = 'cmd-alt-ctrl', move = 'cmd-alt-shift' } })
+```
+
+#### If a key of yours coincides with a shortcut of Inlay
+
+The shortcut of Inlay wins over the one of the workspace
+(a binding that is already in the config is never replaced by the ones that `workspaces` makes), and the other
+one of the workspace still works. With `key = 'e'` or `key = 'g'`, `cmd-alt-e` stays `balance-sizes` and `cmd-alt-g`
+stays `arrange-workspace grid` (you can't go to that workspace with the keyboard, but `cmd-alt-shift-e` still moves a
+window there); and with `key = 'd'`, `w`, `f`, `r` or `s`, it is `cmd-alt-shift-<key>` that stays the shortcut
+of Inlay. A `inlay.bind` of yours with the same keys wins over both. Or pick other keys, or other
+`workspace_keys`.
+
+#### If you unbound shortcuts of 0.7.0
+
+Lines like `inlay.unbind('cmd-alt-shift-b')` or `inlay.unbind('cmd-alt-ctrl-left')`:
+nothing breaks and there is no warning: an unbind of a key that Inlay no longer binds does nothing. You can delete
+those lines.
+
+### From 0.5 to 0.6
+
+The config is made of calls, like the Lua config of Hyprland: `inlay.config({ … })`,
+`inlay.bind`, `inlay.window_rule`, `inlay.workspace`… instead of a table that `inlay.lua` returns, and
+`require('name')` runs a file without `inlay.merge` (see [Configuration](#configuration)). An `inlay.lua` that
+you never edited is replaced on its own. One of your own that returns a table gets an error that says how to move
+it: the table goes whole in `inlay.config({ … })`, and the key bindings and the rules can stay there or move to
+their functions.
+
+### From 0.4 to 0.5
+
+Your config goes over the built-in config of Inlay, which has the rest, so your
+`inlay.lua` only needs what is yours (see [Configuration](#configuration)). An `inlay.lua` that you never edited
+is replaced by the short one. A full config of yours keeps working: it repeats the values of Inlay (`inlay config
+--show --mine` lists them). Three things change: the built-in config sends no app to a workspace (put yours in
+`workspaces`), your window rules go before the ones of Inlay, and `configVersion` and the other keys of
+AeroSpace are unknown keys: drop them. `inlay config --get`/`--all-keys` are `inlay config --show` now.
+
+### From 0.3 to 0.4
+
+The colors come from a theme, `material`
+without the key `theme`. An `inlay.lua` that you never edited is replaced on its own; in one of your own, the
+colors you set in `borders` and `menu_bar` still win over the theme: drop them to use one (see [Themes](#themes)).
+
+### From 0.2 to 0.3
+
+The config is Lua now, `inlay.lua`. An `inlay.toml` that you never edited
+is replaced on its own; one of your own isn't read anymore, and Inlay says so and uses its built-in config until
+you write your `inlay.lua` (see [Configuration](#configuration)).
+
+### The accordion layout of AeroSpace
+
+An AeroSpace config can still name it. Each form is accepted with a warning and treated as `tiles`:
+
+| In the config | In Inlay |
+|---|---|
+| `default_root_container_layout = 'accordion'` | `'tiles'` is used |
+| `accordionPadding = 30` | Ignored |
+| `layout accordion`, `layout h_accordion`, `layout v_accordion` | `layout tiles`, `layout h_tiles`, `layout v_tiles` |
+| `layout tiles accordion` (toggle) | `layout tiles` |
+
+The warnings show up in `inlay reload-config` and in the menu of the menu bar item ("Config contains warnings...").
+
+## Project status
+
+**Version 0.7.1, in its first round of real use.** The config is Lua since 0.3.0, made of calls like `inlay.config` and `inlay.bind` since 0.6.0, with snake_case keys since 0.6.2 (see [Configuration](#configuration)), and the look of the borders and of the menu bar comes from a theme since 0.4.0 (see [Themes](#themes)). Your
+config goes over the built-in config of Inlay, so it only says what is yours, and `inlay config --show` prints
+the config in use (see [Configuration](#configuration)).
+
+| Part | Status | How it is verified |
+|---|---|---|
+| Build, install and uninstall without Xcode | Done | Clean build from scratch with the Command Line Tools; `install.sh` and `inlay uninstall` run end to end in an isolated environment (another `HOME`, another install folder) |
+| Window manager (tree, workspaces, commands, CLI) | The one of AeroSpace `74a1bf1`, under another name | Tests (simulated windows) |
+| *Dwindle*-style auto-tiling, no *accordion* layout | Done (see [Tiling](#tiling)) | Tests (simulated windows), including a pseudorandom session of 800 steps |
+| Menu bar item with five themes, configured only in the file | Done (see [Menu bar](#menu-bar)) | Tests and rendered images |
+| Themes: the colors of the borders and of the menu bar, from a file | Done (see [Themes](#themes)) | Tests |
+| The config of the user over the built-in one, `workspaces`, `config --show`, types for editors | Done (see [Configuration](#configuration)) | Tests |
+| Window borders | Done, with public API (see [Window borders](#window-borders)) | Tests, rendered images and `--debug-borders` on real windows |
+| Tests | 767 Swift Testing tests (`scripts/test.sh`): the whole original AeroSpace suite migrated, plus the ones of Inlay | They pass with the Command Line Tools |
+
+The "How it is verified" column says what has been verified automatically. In addition, Inlay has already been
+installed and used with the Accessibility permission in two rounds (2026-10-11). In the second one, with the
+version that already had the stable signature, the grid at startup, the place recovery, the *glow*, the
+informational-only item and the colors per mode, no problem was noticed with the borders (no lag, no wrong
+order, no orphan borders).
+
+The changes of this revision came out of that second round, and they **have not
+yet been tried in real use**, only with tests: `split_target` and `min_window_size`, dialogs without a border,
+6 workspaces in the shipped config, the menu bar item without a highlight on left click, the key bindings of
+the menu as text, and the minimized window that goes back to its workspace.
+
+The same goes for the third
+revision (installing without options, `inlay.toml` as the shipped config, the question about the symbolic link,
+`inlay uninstall`, `inlay config --explain` and the reload of a config saved by hand): tried in an isolated
+environment and with tests, not yet in real use.
+
+And for the latest one: the binding mode in the marker of
+the focused workspace, the menu without icons, the config folder
+linked by `install.sh` and `inlay uninstall` removing the config.
+
+Also untried in real use: the border and the gap
+of a window alone in its workspace or in fullscreen (`borders.single_window`), and the themes taken from
+Hyprland setups (`dots`, `hypr`): they are checked with tests and renders, including the
+frames of their animations.
+
+The same goes for the curves of the animations, `per_monitor`, undo, the export of the config, and the latest
+revision, which simplified the look: no palettes (every color is set on its own), no notice after a reload
+(the menu says when the config was reloaded last), and a menu of native items. Untried in real use too: the menu as a panel with
+the layouts of the window and of its workspace.
+
+The newest: **there is no Settings window anymore**. Everything
+that can be changed without touching the code is in the config file, like the tools of a Linux desktop that are
+configured from dotfiles, and `inlay config --use`, `--unlink` and `--export` do from the CLI what the window did
+with the file.
+
+Untried in real use too: the [themes](#themes), with a theme for each appearance of macOS and
+`borders.fullscreen_color`; and the newest, the config of the user over the built-in one, `workspaces`,
+`inlay config --show` and `--types`.
+
+The known limitations of this version are in the introduction of this README, which is the home page of the manual.
+
 ## Development
 
 ```sh
 scripts/build-app.sh    # builds and leaves a signed build/Inlay.app (installs nothing)
 scripts/test.sh         # runs the tests (accepts the arguments of 'swift test', e.g. --filter DwindleTest)
 scripts/make-icon.sh    # regenerates Support/AppIcon.icns from scripts/icon/AppIcon.swift
-scripts/make-docs-images.sh   # regenerates the images of this page in docs/images
+scripts/make-docs-images.sh   # regenerates the images of this README in docs/images
 ```
 
 To see the menu bar item without starting Inlay, `--render-menu-bar` draws it off screen (each theme, on a
@@ -1506,7 +1985,7 @@ The tests use Swift Testing (XCTest does not come with the Command Line Tools, a
 All the suites are nested in `InlayTests` (`extension InlayTests { @Suite @MainActor struct FooTest { ... } }`),
 which is `.serialized`: the tests share the global model and cannot run in parallel.
 
-**The images of this page** are made by `scripts/make-docs-images.sh` from the sources in
+**The images of this README** are made by `scripts/make-docs-images.sh` from the sources in
 [`docs/images/src`](./docs/images/src): the real renders come from the two `--render-*` options above; the
 sheets that gather them and the illustrations are HTML pages that a headless Google Chrome turns into PNG files;
 and the animations are HTML pages too, whose frames `docs/images/src/gif.swift` (built with the Command Line
@@ -1544,6 +2023,33 @@ Things to keep in mind:
 - **Do not use SwiftUI's `@State`** (or `#Preview`): in the macOS 27 SDK they are macros whose plugin only
   comes with Xcode. Use `@StateObject`/`ObservableObject`, `@Observable` + `@Bindable`, or AppKit.
 - The version is in the [`VERSION`](./VERSION) file.
+
+### Signing
+
+This is about building from source (`install.sh`, `scripts/build-app.sh`).
+
+macOS ties the Accessibility permission to the signature of the app. That is why `install.sh` signs **by
+default with a stable identity**: it creates, only once, a self-signed identity ("Inlay Local Code Signing") in
+your login keychain and signs with it, so the permission is kept across builds. macOS may ask for the keychain
+password the first time `codesign` uses the key: choose "Always Allow". If the identity cannot be created or
+used, the app is signed ad hoc and a warning is shown.
+
+On a Mac where the identity does not exist yet (a fresh clone on another machine) the same `./install.sh`
+creates it: nothing has to be passed.
+
+With `--adhoc-signing` the identity is not used: the ad hoc signature is enough to run Inlay on this Mac, but
+the permission is lost **every time it is rebuilt** and has to be granted again. (`--stable-signing` is still
+accepted: it is now what is done by default.)
+
+`scripts/build-app.sh` signs with that identity if it already exists (it never creates it) and ad hoc if not;
+`scripts/build-app.sh --sign-identity -` forces the ad hoc signature.
+
+### Website
+
+The online manual is generated from this README: nothing of it is written twice. `cd site && npm ci && npm run build && npm run check`
+writes it to `site/dist` (open it with any static server), and `.github/workflows/pages.yml` publishes it to GitHub Pages
+when this README, `site/` or the images change on `main`. The build fails if a section of this README has no page, a
+link or an image does not resolve, or something is lost on the way.
 
 ## Attribution and license
 

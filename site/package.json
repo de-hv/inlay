@@ -1,0 +1,17 @@
+{
+  "name": "inlay-site",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The manual of Inlay, generated from ../README.md",
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "node check.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "marked": "18.4.0"
+  }
+}
